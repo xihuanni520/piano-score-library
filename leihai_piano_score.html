@@ -1,0 +1,2542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《泪海》原版完整钢琴谱 — 五线谱 &amp; 双手简谱同步交互版（据原谱逐音编录）</title>
+<style>
+  :root {
+    --bg: #f3efe6;
+    --paper: #fdfbf7;
+    --paper-border: #e5dccb;
+    --ink: #1e1c1a;
+    --ink-muted: #6b6459;
+    --rh: #1d4ed8;
+    --rh-bg: #eff6ff;
+    --lh: #be123c;
+    --lh-bg: #fff1f2;
+    --accent: #1e3a5f;
+    --accent-hover: #152b47;
+    --active-bar: rgba(245, 158, 11, 0.13);
+    --active-bar-border: rgba(217, 119, 6, 0.48);
+    --cursor: #dc2626;
+    --shadow-md: 0 6px 24px rgba(30,28,26,0.09);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "PingFang SC", "Microsoft YaHei", Georgia, serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    padding-bottom: 185px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== Sticky Control Bar ===== */
+  .toolbar-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(253, 251, 247, 0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--paper-border);
+    box-shadow: 0 4px 18px rgba(30, 28, 26, 0.06);
+  }
+
+  .toolbar {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 10px 18px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  }
+
+  .toolbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+  }
+
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 8px;
+    border: 1px solid #d6ccba;
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .btn:hover { background: #f6f1e7; border-color: #bfb39c; }
+  .btn:active { transform: translateY(1px); }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    padding: 0 16px;
+  }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-primary.playing { background: #b45309; border-color: #b45309; }
+  .btn-primary.playing:hover { background: #92400e; }
+
+  .btn-stop { color: #991b1b; border-color: #fecaca; background: #fff5f5; }
+  .btn-stop:hover { background: #fee2e2; border-color: #fca5a5; }
+
+  .btn-toggle.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: #eee7d8;
+    padding: 3px;
+    border-radius: 9px;
+    gap: 2px;
+  }
+  .seg-btn {
+    height: 28px;
+    padding: 0 11px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .seg-btn:hover { color: var(--ink); }
+  .seg-btn.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+  .seg-btn.active[data-hand="rh"] { color: var(--rh); background: var(--rh-bg); }
+  .seg-btn.active[data-hand="lh"] { color: var(--lh); background: var(--lh-bg); }
+  .seg-btn.active[data-hand="both"] { color: var(--accent); background: #fff; }
+
+  .dot-ind { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .dot-rh { background: var(--rh); }
+  .dot-lh { background: var(--lh); }
+
+  .slider-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f5f0e4;
+    border: 1px solid #e4dbc9;
+    border-radius: 8px;
+    padding: 3px 9px;
+    height: 32px;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .slider-pill label { font-weight: 600; white-space: nowrap; }
+  .slider-pill input[type="range"] { width: 68px; accent-color: var(--accent); cursor: pointer; }
+  .slider-pill.rh-slider input[type="range"] { accent-color: var(--rh); }
+  .slider-pill.lh-slider input[type="range"] { accent-color: var(--lh); }
+  .slider-val { min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); }
+
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f3ede0;
+    border: 1px solid #e2d8c5;
+    padding: 2px 9px;
+    border-radius: 6px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .key-pill { padding: 1px 6px; border-radius: 4px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; }
+  .key-pill.mod { background: #b45309; }
+
+  .progress-track {
+    flex: 1;
+    height: 7px;
+    background: #e5ddc9;
+    border-radius: 99px;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    min-width: 120px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), #2563eb, #b45309);
+    border-radius: 99px;
+    transition: width 0.08s linear;
+  }
+  .time-readout { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+
+  .sections-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: thin;
+  }
+  .sec-pill {
+    padding: 3px 9px;
+    border-radius: 99px;
+    border: 1px solid #dfd6c4;
+    background: #faf6ee;
+    color: var(--ink-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s ease;
+  }
+  .sec-pill:hover { background: #efe7d6; color: var(--ink); }
+  .sec-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .sec-pill.mod-sec { border-color: #f59e0b; color: #92400e; background: #fffbeb; }
+  .sec-pill.mod-sec.active { background: #b45309; border-color: #b45309; color: #fff; }
+
+  /* ===== Main Sheet Paper ===== */
+  .sheet-page {
+    max-width: 1120px;
+    margin: 22px auto 30px;
+    background: var(--paper);
+    border: 1px solid var(--paper-border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-md);
+    padding: 36px 32px 44px;
+  }
+
+  .score-header {
+    text-align: center;
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1.5px solid #e6decb;
+  }
+  .score-title {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    padding-left: 0.28em;
+    color: #171513;
+    margin-bottom: 4px;
+  }
+  .score-subtitle {
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+    margin-bottom: 14px;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .score-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 13px;
+    color: #3f3a33;
+    text-align: left;
+  }
+  .meta-left { display: flex; flex-direction: column; gap: 3px; }
+  .meta-right { text-align: right; display: flex; flex-direction: column; gap: 3px; }
+  .meta-strong { font-weight: 700; color: var(--ink); }
+
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f6f1e6;
+    border: 1px solid #e7decb;
+    border-radius: 9px;
+    padding: 8px 14px;
+    margin-bottom: 18px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .legend-items { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .legend-tag { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+
+  .score-systems { display: flex; flex-direction: column; gap: 14px; }
+  .system-block { position: relative; border-radius: 10px; padding: 6px 4px 8px; }
+
+  .section-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0 6px;
+    padding: 5px 12px;
+    border-left: 4px solid var(--accent);
+    background: linear-gradient(90deg, #f3ede0, transparent);
+    border-radius: 0 8px 8px 0;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .section-banner.modulation {
+    border-left-color: #b45309;
+    background: linear-gradient(90deg, #fef3c7, transparent);
+  }
+  .sec-name { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .sec-desc { font-size: 12px; color: var(--ink-muted); }
+  .sec-dyn { margin-left: auto; font-family: Georgia, serif; font-style: italic; font-weight: 700; font-size: 14px; color: var(--accent); }
+
+  .system-svg { width: 100%; height: auto; display: block; overflow: visible; user-select: none; }
+
+  body.hand-rh .hand-lh-el { opacity: 0.22; transition: opacity 0.2s ease; }
+  body.hand-lh .hand-rh-el { opacity: 0.22; transition: opacity 0.2s ease; }
+  body.hand-both .hand-rh-el,
+  body.hand-both .hand-lh-el { opacity: 1; transition: opacity 0.2s ease; }
+
+  .measure-hit { fill: transparent; cursor: pointer; transition: fill 0.14s ease; }
+  .measure-hit:hover { fill: rgba(30, 58, 95, 0.045); }
+  .measure-hit.active { fill: var(--active-bar); stroke: var(--active-bar-border); stroke-width: 1.2; }
+
+  .note-el { transition: fill 0.07s ease, stroke 0.07s ease; }
+  .note-el.sounding-rh { fill: var(--rh) !important; stroke: var(--rh) !important; }
+  .note-el.sounding-lh { fill: var(--lh) !important; stroke: var(--lh) !important; }
+  .jp-el.sounding-rh { fill: var(--rh) !important; font-weight: 900; }
+  .jp-el.sounding-lh { fill: var(--lh) !important; font-weight: 900; }
+
+  .playhead-line { stroke: var(--cursor); stroke-width: 2; stroke-linecap: round; opacity: 0; pointer-events: none; }
+  .playhead-line.visible { opacity: 0.85; }
+
+  /* ===== Bottom Piano Keyboard Dock (C2 - C7, 61 Keys) ===== */
+  .piano-dock {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 95;
+    background: rgba(25, 24, 23, 0.96);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid #3a3632;
+    box-shadow: 0 -6px 26px rgba(0, 0, 0, 0.24);
+    transition: transform 0.25s ease;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .piano-dock.collapsed { transform: translateY(calc(100% - 34px)); }
+  .piano-dock-header {
+    max-width: 1160px; margin: 0 auto; height: 34px; padding: 0 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    color: #d6cfc2; font-size: 12px;
+  }
+  .piano-dock-title { display: flex; align-items: center; gap: 12px; }
+  .dock-toggle-btn {
+    background: #33302c; color: #e8e2d6; border: 1px solid #4a453f;
+    border-radius: 6px; padding: 2px 10px; font-size: 11.5px; cursor: pointer;
+  }
+  .dock-toggle-btn:hover { background: #46413b; }
+  .piano-wrap { max-width: 1120px; margin: 0 auto; padding: 6px 14px 12px; overflow-x: auto; }
+  .piano-keys { position: relative; height: 108px; min-width: 880px; width: 100%; user-select: none; display: flex; }
+
+  .white-key {
+    flex: 1; height: 100%;
+    background: linear-gradient(180deg, #fdfcf9 0%, #f1ece1 100%);
+    border: 1px solid #8a8275; border-top: none; border-radius: 0 0 4px 4px;
+    position: relative; cursor: pointer;
+    display: flex; align-items: flex-end; justify-content: center;
+    padding-bottom: 4px; font-size: 8.5px; color: #887f72; font-weight: 600;
+  }
+  .white-key:hover { background: #efe8d8; }
+  .white-key.active-rh { background: linear-gradient(180deg, #93c5fd 0%, #2563eb 100%); color: #fff; }
+  .white-key.active-lh { background: linear-gradient(180deg, #fda4af 0%, #e11d48 100%); color: #fff; }
+  .white-key.active-both { background: linear-gradient(180deg, #c4b5fd 0%, #7c3aed 100%); color: #fff; }
+
+  .black-key {
+    position: absolute; top: 0; height: 61%;
+    background: linear-gradient(180deg, #33312e 0%, #141312 100%);
+    border: 1px solid #000; border-top: none; border-radius: 0 0 3px 3px;
+    z-index: 3; cursor: pointer; box-shadow: 0 3px 5px rgba(0,0,0,0.45);
+  }
+  .black-key:hover { background: #3f3b36; }
+  .black-key.active-rh { background: linear-gradient(180deg, #60a5fa 0%, #1d4ed8 100%); }
+  .black-key.active-lh { background: linear-gradient(180deg, #fb7185 0%, #be123c 100%); }
+  .black-key.active-both { background: linear-gradient(180deg, #a78bfa 0%, #6d28d9 100%); }
+
+  .score-footer {
+    margin-top: 24px; padding-top: 14px; border-top: 1px solid #e6decb;
+    font-size: 12px; color: var(--ink-muted);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+
+  @media (max-width: 760px) {
+    .sheet-page { margin: 10px 6px; padding: 16px 10px 26px; }
+    .score-title { font-size: 26px; }
+  }
+  @media print {
+    body { background: #fff; padding-bottom: 0; }
+    .toolbar-wrap, .piano-dock, .legend-bar { display: none !important; }
+    .sheet-page { max-width: 100%; margin: 0; padding: 8px 12px; border: none; box-shadow: none; }
+    .system-block { break-inside: avoid; page-break-inside: avoid; }
+    .measure-hit.active { fill: transparent !important; stroke: none !important; }
+    .playhead-line { display: none !important; }
+  }
+</style>
+</head>
+<body class="hand-both">
+
+<!-- ===== Sticky Player & Controls ===== -->
+<div class="toolbar-wrap">
+  <div class="toolbar">
+    <div class="toolbar-row">
+      <div class="ctrl-group">
+        <button id="btnPlay" class="btn btn-primary" title="播放 / 暂停 (空格键)">
+          <span id="playIcon">▶</span> <span id="playLabel">播放</span>
+        </button>
+        <button id="btnStop" class="btn btn-stop" title="停止并回到开头 (Esc)">■ 停止</button>
+
+        <div class="segmented" role="group" aria-label="听音手部选择">
+          <button class="seg-btn active" data-hand="both" title="同时播放左手与右手">
+            <span class="dot-ind dot-rh"></span><span class="dot-ind dot-lh"></span> 双手合奏
+          </button>
+          <button class="seg-btn" data-hand="rh" title="仅播放右手主旋律与和声">
+            <span class="dot-ind dot-rh"></span> 仅听右手
+          </button>
+          <button class="seg-btn" data-hand="lh" title="仅播放左手伴奏与低音">
+            <span class="dot-ind dot-lh"></span> 仅听左手
+          </button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="segmented" role="group" aria-label="乐谱显示模式">
+          <button class="seg-btn active" data-view="both">五线谱 + 双手简谱</button>
+          <button class="seg-btn" data-view="jianpu">仅双手简谱</button>
+          <button class="seg-btn" data-view="staff">仅五线谱</button>
+        </div>
+        <button id="btnPrint" class="btn" title="打印或另存为 PDF">🖨 打印谱面</button>
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <div class="ctrl-group">
+        <div class="slider-pill rh-slider" title="独立调节右手音量">
+          <label style="color:var(--rh)">右手音量</label>
+          <input id="volRH" type="range" min="0" max="100" value="100">
+          <span id="volRHVal" class="slider-val">100%</span>
+        </div>
+        <div class="slider-pill lh-slider" title="独立调节左手音量">
+          <label style="color:var(--lh)">左手音量</label>
+          <input id="volLH" type="range" min="0" max="100" value="88">
+          <span id="volLHVal" class="slider-val">88%</span>
+        </div>
+        <div class="slider-pill" title="调节播放速度（原速 ♩=59 BPM）">
+          <label>速度 ♩=</label>
+          <input id="bpmSlider" type="range" min="36" max="88" value="59">
+          <span id="bpmVal" class="slider-val">59</span>
+          <button id="btnBpmReset" style="border:none;background:transparent;color:var(--accent);font-size:11px;font-weight:700;cursor:pointer;padding:0 2px;" title="恢复原速 59 BPM">原速</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <button id="btnLoopSec" class="btn btn-toggle" title="循环播放当前所在段落">↻ 单段循环</button>
+        <button id="btnMetro" class="btn btn-toggle" title="开启/关闭节拍器">⏱ 节拍器</button>
+        <button id="btnAutoScroll" class="btn btn-toggle active" title="播放时自动滚动乐谱">⇅ 自动翻页</button>
+      </div>
+    </div>
+
+    <div class="progress-row">
+      <div class="status-badge">
+        <span id="keyBadge" class="key-pill">1=D</span>
+        <span id="barStatus">第 1 / 73 小节</span>
+        <span id="secStatus" style="color:var(--ink-muted);font-weight:500;">前奏 Intro</span>
+      </div>
+      <div id="progressTrack" class="progress-track" title="点击跳转进度">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+      <div id="timeReadout" class="time-readout">00:00 / 04:46</div>
+    </div>
+
+    <div id="sectionsBar" class="sections-bar"></div>
+  </div>
+</div>
+
+<!-- ===== Main Printable Score Sheet ===== -->
+<main class="sheet-page">
+  <header class="score-header">
+    <h1 class="score-title">泪　海</h1>
+    <div class="score-subtitle">许茹芸 1996 原版完整钢琴谱 · 五线谱大谱表 &amp; 左右手简谱逐音对照版</div>
+    <div class="score-meta">
+      <div class="meta-left">
+        <div><span class="meta-strong">调式：</span>1=D（原调 D大调）→ 第 56 小节（原谱 39）升半音转 1=♭E（降E大调）</div>
+        <div><span class="meta-strong">拍号与速度：</span>4/4 拍（含主歌进副歌 2/4 过渡小节）　♩ = 59　含连音线、三连音、琶音与 8va</div>
+      </div>
+      <div class="meta-right">
+        <div><span class="meta-strong">原唱：</span>许茹芸　<span class="meta-strong">作词：</span>许常德 / 季忠平　<span class="meta-strong">作曲：</span>季忠平</div>
+        <div><span class="meta-strong">制谱依据：</span>老易原调旋律简谱 + 人人钢琴网 EOP（Blueman 改编，完整展开 D.S. al Coda）</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="legend-bar">
+    <div class="legend-items">
+      <span class="legend-tag" style="color:var(--rh)"><span class="dot-ind dot-rh"></span> 右手（RH）：高音谱表 / 上行简谱</span>
+      <span class="legend-tag" style="color:var(--lh)"><span class="dot-ind dot-lh"></span> 左手（LH）：低音谱表 / 下行简谱</span>
+      <span>💡 <strong>操作提示：</strong>点击任意小节即可跳转；支持 <code>Space</code> 播放/暂停、<code>Esc</code> 停止。</span>
+    </div>
+    <div id="totalBarBadge">完整展开共 73 小节</div>
+  </div>
+
+  <div id="scoreContainer" class="score-systems"></div>
+
+  <footer class="score-footer">
+    <div>本谱严格依据上传原谱（老易简谱 &amp; EOP Blueman 五线谱/双手简谱）逐小节核对编录，并已将 D.S. al Coda 反复完整展开以便从头至尾连贯听音与练琴。</div>
+    <div>纯本地 Web Audio 钢琴合成引擎 · 仅供个人学习与练琴对照</div>
+  </footer>
+</main>
+
+<!-- ===== Live Interactive Piano Keyboard (C2 - C7) ===== -->
+<aside id="pianoDock" class="piano-dock">
+  <div class="piano-dock-header">
+    <div class="piano-dock-title">
+      <strong>🎹 实时同步钢琴键盘（C2 – C7，可点击试音）</strong>
+      <span style="color:#93c5fd">■ 右手琴键</span>
+      <span style="color:#fda4af">■ 左手琴键</span>
+      <span id="liveNoteText" style="color:#fcd34d;font-variant-numeric:tabular-nums;"></span>
+    </div>
+    <button id="btnToggleDock" class="dock-toggle-btn">收起键盘 ▾</button>
+  </div>
+  <div class="piano-wrap">
+    <div id="pianoKeys" class="piano-keys"></div>
+  </div>
+</aside>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+   * 1. MUSIC THEORY & PITCH UTILITIES
+   * ========================================================================= */
+  const LETTER_SEMITONE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const LETTER_INDEX    = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+
+  const KEYS = {
+    D: {
+      name: 'D', label: '1=D', fullName: 'D大调',
+      sigType: 'sharp', sigCount: 2,
+      acc: { C: 1, D: 0, E: 0, F: 1, G: 0, A: 0, B: 0 },
+      trebleSigSteps: [38, 35], // F5, C5
+      bassSigSteps:   [24, 21], // F3, C3
+      tonicMidi: 62, // D4 = 1
+      degreeMap: [
+        { deg: '1', acc: ''  }, { deg: '1', acc: '#' }, { deg: '2', acc: ''  },
+        { deg: '3', acc: 'b' }, { deg: '3', acc: ''  }, { deg: '4', acc: ''  },
+        { deg: '4', acc: '#' }, { deg: '5', acc: ''  }, { deg: '5', acc: '#' },
+        { deg: '6', acc: ''  }, { deg: '6', acc: '#' }, { deg: '7', acc: ''  }
+      ]
+    },
+    Eb: {
+      name: 'Eb', label: '1=♭E', fullName: '降E大调',
+      sigType: 'flat', sigCount: 3,
+      acc: { C: 0, D: 0, E: -1, F: 0, G: 0, A: -1, B: -1 },
+      trebleSigSteps: [34, 37, 33], // B4, E5, A4
+      bassSigSteps:   [20, 23, 19], // B2, E3, A2
+      tonicMidi: 63, // Eb4 = 1
+      degreeMap: [
+        { deg: '1', acc: ''  }, { deg: '2', acc: 'b' }, { deg: '2', acc: ''  },
+        { deg: '3', acc: 'b' }, { deg: '3', acc: ''  }, { deg: '4', acc: ''  },
+        { deg: '4', acc: '#' }, { deg: '5', acc: ''  }, { deg: '6', acc: 'b' },
+        { deg: '6', acc: ''  }, { deg: '7', acc: 'b' }, { deg: '7', acc: ''  }
+      ]
+    }
+  };
+
+  function parsePitch(str) {
+    const m = /^([A-G])(#|b)?(\d)$/.exec(str);
+    if (!m) throw new Error('Invalid pitch: ' + str);
+    const letter = m[1];
+    const accStr = m[2] || '';
+    const acc = accStr === '#' ? 1 : accStr === 'b' ? -1 : 0;
+    const octave = parseInt(m[3], 10);
+    const midi = (octave + 1) * 12 + LETTER_SEMITONE[letter] + acc;
+    const step = octave * 7 + LETTER_INDEX[letter];
+    return { raw: str, letter, acc, accStr, octave, midi, step };
+  }
+
+  function pitchToJianpu(pitchObj, keyName) {
+    const k = KEYS[keyName];
+    const diff = pitchObj.midi - k.tonicMidi;
+    const octOffset = Math.floor(diff / 12);
+    const semi = ((diff % 12) + 12) % 12;
+    const info = k.degreeMap[semi];
+    return { deg: info.deg, acc: info.acc, octOffset };
+  }
+
+  function midiToFreq(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+
+  function midiToDisplayName(midi) {
+    const names = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+    return names[midi % 12] + (Math.floor(midi / 12) - 1);
+  }
+
+  /* =========================================================================
+   * 2. EXACT ORIGINAL SCORE DATA (EOP Blueman + 老易简谱, Unfolded 73 Bars)
+   *    Event: [notes, dur, lyric?, opts?]
+   *    opts: { tieStart, tieEnd, triplet, arp }
+   * ========================================================================= */
+  const T = 1 / 3; // Exact eighth-note triplet duration
+
+  // Reusable measure factories (exact EOP Bar 1..56, cross-verified with both Jianpu & Grand Staff!)
+  const EOP = {};
+
+  // ---- Intro (EOP 1-9, 1=D) ----
+  EOP[1] = () => ({
+    eop: 1, key: 'D', beats: 1, vel: 0.68, chords: [],
+    rh: [['R',0.25], ['A4',0.25], ['B4',0.25], ['A4',0.25]],
+    lh: [['R',1]]
+  });
+  EOP[2] = () => ({
+    eop: 2, key: 'D', beats: 4, vel: 0.72, chords: [{beat:0,text:'D'}],
+    rh: [['F#4',0.75], ['A4',0.25,'',{tieStart:true}], ['A4',2,'',{tieEnd:true}], ['R',0.25], ['A4',0.25], ['B4',0.25], ['A4',0.25]],
+    lh: [['D2',0.5], ['A2',0.5], ['D3',0.5], ['A2',0.5], ['E3',1], ['F#3',1]]
+  });
+  EOP[3] = () => ({
+    eop: 3, key: 'D', beats: 4, vel: 0.74, chords: [{beat:0,text:'D'}],
+    rh: [['F#4',0.75], ['A4',0.25,'',{tieStart:true}], ['A4',2,'',{tieEnd:true}], ['R',0.25], ['D5',0.25], ['E5',0.25], ['D5',0.25]],
+    lh: [['D2',0.5], ['A2',0.5], ['D3',0.5], ['A2',0.5], ['E3',1], ['F#3',1]]
+  });
+  EOP[4] = () => ({
+    eop: 4, key: 'D', beats: 4, vel: 0.76, chords: [{beat:0,text:'G'}],
+    rh: [['B4',0.75], ['D5',0.25,'',{tieStart:true}], ['D5',2,'',{tieEnd:true}], [['G4','E5'],0.75], [['A4','F#5'],0.25]],
+    lh: [['G2',0.5], ['D3',0.5], ['G2',0.5], ['D3',0.5], ['A3',1], ['B3',1]]
+  });
+  EOP[5] = () => ({
+    eop: 5, key: 'D', beats: 4, vel: 0.80, chords: [{beat:0,text:'D'}],
+    rh: [[['A4','F#5'],3], ['R',0.25], [['A4','A5'],0.25], [['B4','B5'],0.25], [['A4','A5'],0.25]],
+    lh: [['D2',0.5], ['A2',0.5], ['D3',0.5], ['A2',0.5], ['E3',1], ['F#3',1]]
+  });
+  EOP[6] = () => ({
+    eop: 6, key: 'D', beats: 4, vel: 0.86, chords: [{beat:0,text:'D'},{beat:2,text:'A/C#'}],
+    rh: [[['F#4','F#5'],0.75], [['A4','A5'],0.25,'',{tieStart:true}], [['A4','A5'],0.5,'',{tieEnd:true}], [['F#4','F#5'],0.5],
+         [['E4','E5'],1,'',{tieStart:true}], [['E4','E5'],0.25,'',{tieEnd:true}], [['F#4','F#5'],0.25], [['A4','A5'],0.5]],
+    lh: [['D2',0.5], ['A2',0.5], ['D3',0.5], ['F#3',0.5], ['C#3',0.5], ['A2',0.5], [['C#3','E4'],0.5], ['A2',0.5]]
+  });
+  EOP[7] = () => ({
+    eop: 7, key: 'D', beats: 4, vel: 0.86, chords: [{beat:0,text:'Bm'},{beat:2,text:'Bm/A'}],
+    rh: [[['E4','E5'],0.75], [['D4','D5'],0.25,'',{tieStart:true}], [['D4','D5'],2,'',{tieEnd:true}],
+         ['R',0.25], [['D5','D6'],0.25], [['E5','E6'],0.25], [['D5','D6'],0.25]],
+    lh: [['B2',0.5], ['F#3',0.5], [['B2','D4'],0.5], ['F#3',0.5], ['A2',0.5], ['F#3',0.5], [['B3','D4'],1]]
+  });
+  EOP[8] = () => ({
+    eop: 8, key: 'D', beats: 4, vel: 0.86, chords: [{beat:0,text:'G'},{beat:2,text:'D/F#'},{beat:3,text:'A7'}],
+    rh: [[['B4','B5'],0.75], [['D5','D6'],0.25,'',{tieStart:true}], [['D5','D6'],0.5,'',{tieEnd:true}], [['D5','D6'],0.25], [['E5','E6'],0.25],
+         [['D5','D6'],0.75], [['B4','B5'],0.25,'',{tieStart:true}], [['B4','B5'],0.5,'',{tieEnd:true}], [['B4','B5'],0.5]],
+    lh: [['G2',0.5], ['D3',0.5], [['G2','B3','D4'],0.5], ['D3',0.5], ['F#2',0.5], ['D3',0.5], [['A2','B3','D4'],0.5], ['D3',0.5]]
+  });
+  EOP[9] = () => ({
+    eop: 9, key: 'D', beats: 4, vel: 0.68, chords: [{beat:0,text:'A9sus4'}],
+    rh: [[['G5','B5','E6'],2,'',{arp:true}], [['G5','B5','E6'],2,'',{arp:true}]],
+    lh: [['A2',0.5], ['A3',0.5], ['B3',0.5], ['D4',0.5], ['E4',2]]
+  });
+
+  // ---- Verse (EOP 10-18, 1=D, incl. 2/4 bar at EOP 18) ----
+  EOP[10] = () => ({
+    eop: 10, key: 'D', beats: 4, vel: 0.72, chords: [{beat:0,text:'Dadd9'}],
+    rh: [['F#5',1,'爱'], ['F#5',0.25,'已'], ['E5',0.75,'不能'], ['F#5',1,'动'], ['F#5',0.25,'还'], ['D5',0.25,'有'], ['E5',0.25,'什'], ['F#5',0.25,'么']],
+    lh: [[['D4','E4','F#4','A4'],1], [['D4','E4','F#4','A4'],1], [['D4','E4','F#4','A4'],1],
+         [['E4','F#4','A4'],0.25], ['D4',0.25], ['A3',0.25], ['D3',0.25]]
+  });
+  EOP[11] = () => ({
+    eop: 11, key: 'D', beats: 4, vel: 0.72, chords: [{beat:0,text:'Em7/B'}],
+    rh: [['E5',0.5,'值'], ['E5',0.5,'得',{tieStart:true}], ['E5',T,'',{tieEnd:true,triplet:true}], ['D5',T,'我',{triplet:true}], ['D5',T,'心',{triplet:true}], ['B4',2,'痛']],
+    lh: [[['B3','D4','E4','G4'],1], [['B3','D4','E4','G4'],1], [['B3','D4','E4','G4'],1], [['D4','E4','G4'],0.5], ['B3',0.5]]
+  });
+  EOP[12] = () => ({
+    eop: 12, key: 'D', beats: 4, vel: 0.74, chords: [{beat:0,text:'Em7'},{beat:2,text:'A7'}],
+    rh: [['E5',0.5,'想'], ['E5',0.5,'你'], ['E5',0.25,'的'], ['D5',0.75,'天'], ['E5',1,'空'], ['A5',0.5,'下'], ['F#5',0.25,'起'], ['E5',0.25,'雨',{tieStart:true}]],
+    lh: [[['B3','D4','E4','G4'],1], [['B3','D4','E4','G4'],1], [['A3','C#4','E4','G4'],1], [['B3','C#4','E4'],0.5], ['A3',0.5]]
+  });
+  EOP[13] = () => ({
+    eop: 13, key: 'D', beats: 4, vel: 0.72, chords: [{beat:0,text:'D'},{beat:3,text:'F#7/A#'}],
+    rh: [['E5',0.25,'',{tieEnd:true}], ['F#5',0.75,'来',{tieStart:true}], ['F#5',2,'',{tieEnd:true}], ['R',0.5], ['D5',0.25,'没'], ['E5',0.25,'人']],
+    lh: [[['A3','D4','F#4'],1], [['A3','D4','F#4'],1], [['A3','D4','F#4'],1], [['A#3','C#4','E4','F#4'],1]]
+  });
+  EOP[14] = () => ({
+    eop: 14, key: 'D', beats: 4, vel: 0.74, chords: [{beat:0,text:'Bm'},{beat:2,text:'A6'}],
+    rh: [['F#5',0.5,'心'], ['F#5',0.5,'疼'], ['F#5',0.25,'的'], ['F#5',0.25,'黑'], ['B5',0.5,'夜'], ['A5',1.5], ['A5',0.25,'脸'], ['A5',0.25,'颊']],
+    lh: [[['B3','D4','F#4'],1], [['B3','D4','F#4'],1], [['A3','C#4','E4','F#4'],1], [['A3','C#4','E4','F#4'],1]]
+  });
+  EOP[15] = () => ({
+    eop: 15, key: 'D', beats: 4, vel: 0.75, chords: [{beat:0,text:'G6'},{beat:1,text:'A7'},{beat:2,text:'D'}],
+    rh: [['B5',0.25,'两'], ['D5',0.25,'行'], ['D5',0.5,'咸'], ['D5',T,'咸',{triplet:true}], ['D5',T,'的',{triplet:true}], ['A5',T,'泪',{triplet:true}],
+         ['F#5',1.5,'水'], ['E5',0.25,'是'], ['D5',0.25,'你',{tieStart:true}]],
+    lh: [[['G3','B3','D4','E4'],1], [['A3','C#4','E4','G4'],1], [['A3','D4','F#4'],1], [['A3','D4','F#4'],1]]
+  });
+  EOP[16] = () => ({
+    eop: 16, key: 'D', beats: 4, vel: 0.78, chords: [{beat:0,text:'G'},{beat:2,text:'Gm'}],
+    rh: [['D5',1,'',{tieEnd:true}], ['D5',1], ['E5',0.25,'哦'], ['F#5',0.25,'是'], ['E5',0.25], ['D5',0.75,'你'], ['B4',0.25,'让'], ['A4',0.25,'我']],
+    lh: [[['G3','B3','D4'],1], [['G3','B3','D4'],1], [['G3','Bb3','D4'],1], [['G3','Bb3','D4'],1]]
+  });
+  EOP[17] = () => ({
+    eop: 17, key: 'D', beats: 4, vel: 0.82, chords: [{beat:0,text:'Em7'},{beat:2,text:'A7'}],
+    rh: [['A5',0.25,'望'], ['A5',0.25,'穿'], ['A5',0.25,'泪'], ['A5',0.25,'水'],
+         ['B5',0.25,'肝'], ['A5',0.25,'肠'], ['F#5',0.25,'寸'], ['A5',0.25,'断',{tieStart:true}], ['A5',2,'',{tieEnd:true}]],
+    lh: [[['G3','B3','D4','E4'],1], [['G3','B3','D4','E4'],1],
+         [['A3','C#4','E4','G4'],0.25], ['A3',0.25], ['A3',0.25], ['B3',0.25], ['C#4',0.25], ['E4',0.25], ['G4',0.25], ['A4',0.25]]
+  });
+  EOP[18] = () => ({
+    eop: 18, key: 'D', beats: 2, vel: 0.90, chords: [{beat:0,text:'A7 (2/4)'}],
+    rh: [['R',1], ['R',0.25], [['A5','A6'],0.25,'你'], [['B5','B6'],0.25,'怎'], [['A5','A6'],0.25,'么']],
+    lh: [[['A2','A3'],0.5], [['B2','B3'],0.5], [['C#3','C#4'],0.5], [['E3','E4'],0.5]]
+  });
+
+  // ---- Chorus (EOP 19-27, 1=D, 4/4) ----
+  EOP[19] = () => ({
+    eop: 19, key: 'D', beats: 4, vel: 0.90, chords: [{beat:0,text:'D'},{beat:2,text:'A/C#'}],
+    rh: [[['F#5','F#6'],0.75,'舍'], [['A5','A6'],0.25,'',{tieStart:true}], [['A5','A6'],0.5,'得',{tieEnd:true}], [['F#5','F#6'],0.5,'让'],
+         [['E5','E6'],0.5,'我'], [['F#5','F#6'],0.25,'的'], [['E5','E6'],0.25,'泪',{tieStart:true}],
+         [['E5','E6'],0.25,'',{tieEnd:true}], [['F#5','F#6'],0.25,'流'], [['A5','A6'],0.5,'向']],
+    lh: [['D2',0.5], ['A2',0.5], [['A2','D4','F#4'],0.5], ['D3',0.5], ['C#3',0.5], ['A2',0.5], [['C#3','E4'],0.5], ['C#3',0.5]]
+  });
+  EOP[20] = () => ({
+    eop: 20, key: 'D', beats: 4, vel: 0.90, chords: [{beat:0,text:'Bm'},{beat:2,text:'Bm/A'}],
+    rh: [[['E5','E6'],0.75,'海'], [['D5','F#5','D6'],0.25,'',{tieStart:true}], [['D5','F#5','D6'],2,'',{tieEnd:true}],
+         [['F#5','F#6'],0.5,'付'], [['E5','E6'],0.25,'出'], [['D5','D6'],0.25,'的']],
+    lh: [['B2',0.5], ['F#3',0.5], [['B2','D4','F#4'],0.5], ['F#3',0.5], ['A2',0.5], ['F#3',0.5], [['B2','D4'],0.5], ['F#3',0.5]]
+  });
+  EOP[21] = () => ({
+    eop: 21, key: 'D', beats: 4, vel: 0.88, chords: [{beat:0,text:'G'},{beat:2,text:'D/F#'}],
+    rh: [[['B4','B5'],0.75,'感'], [['D5','D6'],0.25,'',{tieStart:true}], [['D5','D6'],0.5,'',{tieEnd:true}], [['D5','D6'],0.25,'情'], [['E5','E6'],0.25,'永'],
+         [['A4','A5'],1,'远'], [['F#4','F#5'],0.5,'找'], [['A4','A5'],0.5,'不']],
+    lh: [['G2',0.5], ['D3',0.5], [['G2','B3','D4'],0.5], ['D3',0.5], ['F#2',0.5], ['E3',0.5], [['C#3','E4'],0.5], ['A2',0.5]]
+  });
+  EOP[22] = () => ({
+    eop: 22, key: 'D', beats: 4, vel: 0.88, chords: [{beat:0,text:'Em'},{beat:2,text:'A7'}],
+    rh: [[['F#4','F#5'],0.75,'回'], [['E4','G4','E5'],0.25,'',{tieStart:true}], [['E4','G4','E5'],0.25,'来',{tieEnd:true}],
+         ['A4',0.25], ['D5',0.25], ['A4',0.25], ['R',1],
+         ['R',0.25], [['A5','A6'],0.25,'你'], [['B5','B6'],0.25,'怎'], [['A5','A6'],0.25,'么']],
+    lh: [['E2',0.5], ['D3',0.5], [['B2','D4','G4'],0.5], ['G3',0.5], [['A2','A3'],0.5], [['B2','B3'],0.5], [['C#3','C#4'],0.5], [['E3','E4'],0.5]]
+  });
+  EOP[23] = () => ({
+    eop: 23, key: 'D', beats: 4, vel: 0.91, chords: [{beat:0,text:'D'},{beat:2,text:'A/C#'}],
+    rh: [[['F#5','F#6'],0.75,'舍'], [['A5','A6'],0.25,'',{tieStart:true}], [['A5','A6'],0.5,'得',{tieEnd:true}], [['A5','A6'],0.25,'让'], [['B5','B6'],0.25,'我'],
+         [['E5','E6'],0.5,'的'], [['F#5','F#6'],0.25,'爱'], [['E5','E6'],0.25,'',{tieStart:true}],
+         [['E5','E6'],0.25,'',{tieEnd:true}], [['F#5','F#6'],0.25,'流'], [['A5','A6'],0.5,'向']],
+    lh: [['D2',0.5], ['A2',0.5], [['A2','D4','F#4'],0.5], ['D3',0.5], ['C#3',0.5], ['A2',0.5], [['C#3','E4'],0.5], ['C#3',0.5]]
+  });
+  EOP[24] = () => ({
+    eop: 24, key: 'D', beats: 4, vel: 0.91, chords: [{beat:0,text:'Bm'},{beat:2,text:'Bm/A'}],
+    rh: [[['E5','E6'],0.75,'海'], [['D5','F#5','D6'],0.25,'',{tieStart:true}], [['D5','F#5','D6'],2,'',{tieEnd:true}],
+         [['F#5','F#6'],0.5,'伤'], [['E5','E6'],0.25,'心'], [['D5','D6'],0.25,'的']],
+    lh: [['B2',0.5], ['F#3',0.5], [['B2','D4','F#4'],0.5], ['F#3',0.5], ['A2',0.5], ['F#3',0.5], [['B2','D4'],0.5], ['F#3',0.5]]
+  });
+  EOP[25] = () => ({
+    eop: 25, key: 'D', beats: 4, vel: 0.90, chords: [{beat:0,text:'G'},{beat:2,text:'D/F#'}],
+    rh: [[['B4','B5'],0.5,'往'], [['D5','D6'],0.5,'事',{tieStart:true}], [['D5','D6'],0.25,'',{tieEnd:true}], [['D5','D6'],0.25,'一'], [['E5','E6'],0.5,'幕'],
+         [['A4','A5'],1,'幕'], [['F#4','F#5'],0.5,'就'], [['A4','A5'],0.5,'像']],
+    lh: [['G2',0.5], ['D3',0.5], [['G2','B3','D4'],0.5], ['D3',0.5], ['F#2',0.5], ['E3',0.5], [['C#3','E4'],0.5], ['A2',0.5]]
+  });
+  EOP[26] = () => ({
+    eop: 26, key: 'D', beats: 4, vel: 0.88, chords: [{beat:0,text:'Em'},{beat:2,text:'A7'}],
+    rh: [[['F#4','F#5'],0.75,'潮'], [['E4','G4','E5'],0.25,'',{tieStart:true}], [['E4','G4','E5'],2,'水',{tieEnd:true}],
+         [['F#4','F#5'],0.5,'将'], [['A4','A5'],0.5,'我']],
+    lh: [['E2',0.5], ['D3',0.5], [['B2','D4','G4'],0.5], ['G3',0.5], [['A3','C#4','E4','A4'],2,'',{arp:true}]]
+  });
+  EOP[27] = () => ({
+    eop: 27, key: 'D', beats: 4, vel: 0.78, chords: [{beat:0,text:'D'}],
+    rh: [[['E5','G5','E6'],0.75,'淹'], [['D5','F#5','D6'],0.25,'',{tieStart:true}], [['D5','F#5','D6'],2,'埋',{tieEnd:true}],
+         ['R',0.25], ['A4',0.25], ['B4',0.25], ['A4',0.25]],
+    lh: [['D2',0.5], ['A2',0.5], ['F#3',0.5], ['A3',0.5], [['D4','F#4'],2]]
+  });
+
+  // ---- Interlude (EOP 28-31, 1=D) ----
+  EOP[28] = () => ({ ...EOP[2](), eop: 28 });
+  EOP[29] = () => ({ ...EOP[3](), eop: 29 });
+  EOP[30] = () => ({
+    eop: 30, key: 'D', beats: 4, vel: 0.78, chords: [{beat:0,text:'G'}],
+    rh: [['B4',0.75], ['D5',0.25,'',{tieStart:true}], ['D5',2,'',{tieEnd:true}], [['D5','B5'],0.75], [['C#5','A5'],0.25]],
+    lh: [['G2',0.5], ['D3',0.5], ['G2',0.5], ['D3',0.5], ['A3',1], ['B3',1]]
+  });
+  EOP[31] = () => ({
+    eop: 31, key: 'D', beats: 4, vel: 0.72, chords: [{beat:0,text:'A7sus4'}],
+    rh: [[['C#5','A5'],4]],
+    lh: [['A2',0.5], ['E3',0.5], ['G3',0.5], ['B3',0.5], [['G3','A3','C#4'],2,'',{arp:true}]]
+  });
+
+  // ---- Coda + Bridge + Modulation to 1=Eb (EOP 32-38) ----
+  EOP[32] = () => ({
+    eop: 32, key: 'D', beats: 4, vel: 0.82, chords: [{beat:0,text:'D'}],
+    rh: [[['E5','G5','E6'],0.75,'淹'], [['D5','F#5','D6'],0.25,'',{tieStart:true}], [['D5','F#5','D6'],3,'埋',{tieEnd:true}]],
+    lh: [['D2',0.5], ['A2',0.5], ['F#3',0.5], ['A3',0.5], [['A3','D4','F#4'],1], [['F#3','A3','D4','E4'],0.75], ['F#3',0.25]]
+  });
+  EOP[33] = () => ({
+    eop: 33, key: 'D', beats: 4, vel: 0.88, chords: [{beat:0,text:'F#m'}],
+    rh: [[['A4','C#5'],0.5,'闭'], [['A4','C#5'],0.5,'上'], [['A4','C#5'],0.5,'了'], [['C#5','A5'],0.25,'双'], [['C#5','A5'],0.25,'',{tieStart:true}],
+         [['C#5','A5'],0.25,'',{tieEnd:true}], [['A4','C#5'],0.75,'眼'],
+         [['A4','C#5'],0.25,'还'], [['A4','C#5'],0.25,'看'], [['B4','D5'],0.25,'见'], [['C#5','E5'],0.25]],
+    lh: [['F#2',0.5], [['F#3','A3','C#4'],0.25], [['F#3','A3','C#4'],0.25,'',{tieStart:true}],
+         [['F#3','A3','C#4'],0.5,'',{tieEnd:true}], [['F#3','A3','C#4'],0.25], [['F#3','A3','C#4'],0.25,'',{tieStart:true}],
+         [['F#3','A3','C#4'],0.5,'',{tieEnd:true}], ['F#2',0.25], ['F#2',0.25],
+         [['F#3','A3','C#4'],0.25], [['F#3','A3','C#4'],0.25], [['F#3','A3','C#4'],0.25], [['F#3','A3','C#4'],0.25]]
+  });
+  EOP[34] = () => ({
+    eop: 34, key: 'D', beats: 4, vel: 0.88, chords: [{beat:0,text:'Bm'}],
+    rh: [[['C#5','E5'],0.5,'和'], [['B4','D5'],0.5,'你'], [['B4','D5'],0.25,'的'], [['C#5','E5'],0.25,'缠'], [['B4','D5'],0.5,'绵',{tieStart:true}],
+         [['B4','D5'],2,'',{tieEnd:true}]],
+    lh: [['B2',0.5], [['F#3','B3','D4'],0.25], [['F#3','B3','D4'],0.25,'',{tieStart:true}],
+         [['F#3','B3','D4'],0.5,'',{tieEnd:true}], ['A2',0.25], [['F#3','B3','D4'],0.25,'',{tieStart:true}],
+         [['F#3','B3','D4'],0.25,'',{tieEnd:true}], [['F#3','B3','D4'],0.25], [['F#3','B3','D4'],0.25], [['F#3','B3','D4'],0.25],
+         ['A2',0.25], [['F#3','B3','D4'],0.25,'',{tieStart:true}], [['F#3','B3','D4'],0.5,'',{tieEnd:true}]]
+  });
+  EOP[35] = () => ({
+    eop: 35, key: 'D', beats: 4, vel: 0.89, chords: [{beat:0,text:'F#m'}],
+    rh: [[['A4','C#5'],0.5,'眼'], [['A4','C#5'],0.5,'角'], [['A4','C#5'],0.5,'的'], [['C#5','A5'],0.25,'泪'], [['C#5','A5'],0.25,'',{tieStart:true}],
+         [['C#5','A5'],0.5,'',{tieEnd:true}], [['A4','C#5'],0.5,'水'],
+         [['A4','C#5'],0.25,'洗'], [['A4','C#5'],0.25,'不'], [['G4','B4'],0.25,'去'], [['F#4','A4'],0.25]],
+    lh: [['F#2',0.5], [['F#3','A3','C#4'],0.25], [['F#3','A3','C#4'],0.25,'',{tieStart:true}],
+         [['F#3','A3','C#4'],0.5,'',{tieEnd:true}], [['F#3','A3','C#4'],0.25], [['F#3','A3','C#4'],0.25,'',{tieStart:true}],
+         [['F#3','A3','C#4'],0.25,'',{tieEnd:true}], [['F#3','A3','C#4'],0.25], [['F#3','A3','C#4'],0.25], [['F#3','A3','C#4'],0.25],
+         ['F#2',0.25], [['F#3','A3','C#4'],0.25], [['F#3','A3','C#4'],0.5]]
+  });
+  EOP[36] = () => ({
+    eop: 36, key: 'D', beats: 4, vel: 0.90, chords: [{beat:0,text:'G'},{beat:2,text:'Em7'}],
+    rh: [[['G4','B4'],0.5,'心'], [['B4','D5'],0.5,'中',{tieStart:true}], [['B4','D5'],1,'',{tieEnd:true}],
+         [['B4','D5'],0.5,'一'], [['B4','F#5'],0.25,'遍'], [['B4','F#5'],0.25],
+         [['B4','F#5'],T,'一',{triplet:true}], [['G4','E5'],T,'遍',{triplet:true}], [['F#4','D5'],T,'的',{triplet:true}]],
+    lh: [['G2',0.25], ['D3',0.25], ['G3',0.25], ['B3',0.25], ['D3',0.25], ['G3',0.25], ['B3',0.25], ['D4',0.25],
+         ['E2',0.25], ['D3',0.25], ['G3',0.25], ['B3',0.25], ['E3',0.25], ['G3',0.25], ['D4',0.25], ['B3',0.25]]
+  });
+  EOP[37] = () => ({
+    eop: 37, key: 'D', beats: 4, vel: 0.92, chords: [{beat:0,text:'A7sus4'},{beat:2,text:'A7'}],
+    rh: [[['D5','B5'],0.5,'誓'], [['G5','D6'],0.5], [['C#5','A5'],0.25], [['D5','B5'],0.75], [['C#5','E5','A5'],2,'言']],
+    lh: [['A2',0.25], ['G3',0.25], ['B3',0.25], ['D4',0.25], ['G2',0.25], ['B3',0.25], ['D4',0.25], ['B3',0.25],
+         ['A2',0.25], ['E3',0.25], ['G3',0.25], ['C#4',0.25], ['A3',0.25], ['C#4',0.25], ['E4',0.25], ['A3',0.25]]
+  });
+  EOP[38] = () => ({
+    eop: 38, key: 'D', beats: 4, vel: 0.95, chords: [{beat:0,text:'A7 (渐强转 1=♭E)'}],
+    rh: [['R',2], [['C#5','E5','A5'],1,'',{arp:true}], ['R',0.25], [['Bb4','Bb5'],0.25,'你'], [['C5','C6'],0.25,'怎'], [['Bb4','Bb5'],0.25,'么']],
+    lh: [['A2',0.25], ['A3',0.25], ['E3',0.25], ['G3',0.25], ['A3',0.25], ['C#4',0.25], ['E4',0.25], ['G4',0.25],
+         [['A3','C#4','E4','A4'],1,'',{arp:true}], ['R',1]]
+  });
+
+  // ---- Final Chorus (EOP 39-47, 1=Eb!!) ----
+  EOP[39] = () => ({
+    eop: 39, key: 'Eb', beats: 4, vel: 0.95, chords: [{beat:0,text:'Eb'},{beat:2,text:'Bb/D'}],
+    rh: [[['G5','Bb5','Eb6','G6'],0.75,'舍'], [['Bb5','Bb6'],0.25,'',{tieStart:true}], [['Bb5','Bb6'],0.5,'得',{tieEnd:true}], [['G5','G6'],0.5,'让'],
+         [['F5','F6'],0.5,'我'], [['G5','G6'],0.25,'的'], [['F5','F6'],0.25,'泪',{tieStart:true}],
+         [['F5','F6'],0.25,'',{tieEnd:true}], [['G5','G6'],0.25,'流'], [['Bb5','Bb6'],0.5,'向']],
+    lh: [['Eb2',0.25], ['Bb2',0.25], ['G3',0.25], ['Bb2',0.25], ['Eb2',0.25], ['Eb3',0.25], ['G3',0.25], ['Bb3',0.25],
+         ['D2',0.25], ['Bb2',0.25], ['D3',0.25], ['F3',0.25], ['D3',0.25], ['F3',0.25], ['Bb3',0.25], ['F3',0.25]]
+  });
+  EOP[40] = () => ({
+    eop: 40, key: 'Eb', beats: 4, vel: 0.95, chords: [{beat:0,text:'Cm'},{beat:2,text:'Cm/Bb'}],
+    rh: [[['F5','Ab5','F6'],0.75,'海'], [['Eb5','G5','Eb6'],0.25,'',{tieStart:true}], [['Eb5','G5','Eb6'],2,'',{tieEnd:true}],
+         [['G5','G6'],0.5,'付'], [['F5','F6'],0.25,'出'], [['Eb5','Eb6'],0.25,'的']],
+    lh: [['C3',0.25], ['G3',0.25], ['C4',0.25], ['G3',0.25], ['C3',0.25], ['Eb3',0.25], ['G3',0.25], ['Eb3',0.25],
+         ['Bb2',0.25], ['Eb3',0.25], ['G3',0.25], ['C4',0.25], ['Eb3',0.25], ['Eb3',0.25], ['G3',0.25], ['Eb3',0.25]]
+  });
+  EOP[41] = () => ({
+    eop: 41, key: 'Eb', beats: 4, vel: 0.93, chords: [{beat:0,text:'Ab'},{beat:2,text:'Eb/G'}],
+    rh: [[['C5','Eb5','C6'],0.75,'感'], [['Eb5','Eb6'],0.25,'',{tieStart:true}], [['Eb5','Eb6'],0.5,'',{tieEnd:true}], [['Eb5','Eb6'],0.25,'情'], [['F5','F6'],0.25,'永'],
+         [['Bb4','F5','Bb5'],1,'远'], [['G4','G5'],0.5,'找'], [['Bb4','Bb5'],0.5,'不']],
+    lh: [['Ab2',0.25], ['Eb3',0.25], ['Ab3',0.25], ['C4',0.25], ['Eb3',0.25], ['Ab3',0.25], ['C4',0.25], ['Eb4',0.25],
+         ['G2',0.25], ['D3',0.25], ['F3',0.25], ['Bb3',0.25], ['D3',0.25], ['G3',0.25], ['Bb3',0.25], ['D4',0.25]]
+  });
+  EOP[42] = () => ({
+    eop: 42, key: 'Eb', beats: 4, vel: 0.93, chords: [{beat:0,text:'Fm'},{beat:2,text:'Bb7'}],
+    rh: [[['G4','Bb4','G5'],0.5,'回'], [['Ab4','Ab5'],0.25], [['G4','G5'],0.25], [['F4','Ab4','F5'],2,'来'],
+         ['R',0.25], [['Bb4','Bb5'],0.25,'你'], [['C5','C6'],0.25,'怎'], [['Bb4','Bb5'],0.25,'么']],
+    lh: [['F2',0.25], ['Eb3',0.25], ['Ab3',0.25], ['C4',0.25], ['Eb3',0.25], ['Ab3',0.25], ['C4',0.25], ['Bb3',0.25],
+         ['Bb2',0.25], ['D3',0.25], ['Ab3',0.25], ['Bb3',0.25], ['D3',0.25], ['Bb3',0.25], ['D4',0.25], ['F4',0.25]]
+  });
+  EOP[43] = () => ({
+    eop: 43, key: 'Eb', beats: 4, vel: 0.96, chords: [{beat:0,text:'Eb'},{beat:2,text:'Bb/D'}],
+    rh: [[['G5','Bb5','Eb6','G6'],0.75,'舍'], [['Bb5','Bb6'],0.25,'',{tieStart:true}], [['Bb5','Bb6'],0.5,'得',{tieEnd:true}], [['Bb5','Bb6'],0.25,'让'], [['C6','C7'],0.25,'我'],
+         [['F5','F6'],0.5,'的'], [['G5','G6'],0.25,'爱'], [['F5','F6'],0.25,'',{tieStart:true}],
+         [['F5','F6'],0.25,'',{tieEnd:true}], [['G5','G6'],0.25,'流'], [['Bb5','Bb6'],0.5,'向']],
+    lh: [['Eb2',0.25], ['Bb2',0.25], ['G3',0.25], ['Bb2',0.25], ['Eb2',0.25], ['Eb3',0.25], ['G3',0.25], ['Bb3',0.25],
+         ['D2',0.25], ['Bb2',0.25], ['D3',0.25], ['F3',0.25], ['D3',0.25], ['F3',0.25], ['Bb3',0.25], ['F3',0.25]]
+  });
+  EOP[44] = () => ({
+    eop: 44, key: 'Eb', beats: 4, vel: 0.96, chords: [{beat:0,text:'Cm'},{beat:2,text:'Cm/Bb'}],
+    rh: [[['F5','Ab5','F6'],0.75,'海'], [['Eb5','G5','Eb6'],0.25,'',{tieStart:true}], [['Eb5','G5','Eb6'],2,'',{tieEnd:true}],
+         [['G5','G6'],0.5,'伤'], [['F5','F6'],0.25,'心'], [['Eb5','Eb6'],0.25,'的']],
+    lh: [['C3',0.25], ['G3',0.25], ['C4',0.25], ['G3',0.25], ['C3',0.25], ['Eb3',0.25], ['G3',0.25], ['Eb3',0.25],
+         ['Bb2',0.25], ['Eb3',0.25], ['G3',0.25], ['C4',0.25], ['Eb3',0.25], ['Eb3',0.25], ['G3',0.25], ['Eb3',0.25]]
+  });
+  EOP[45] = () => ({
+    eop: 45, key: 'Eb', beats: 4, vel: 0.95, chords: [{beat:0,text:'Ab'},{beat:2,text:'Eb/G'}],
+    rh: [[['C5','Eb5','C6'],0.5,'往'], [['Eb5','Eb6'],0.5,'事',{tieStart:true}], [['Eb5','Eb6'],0.25,'',{tieEnd:true}], [['Eb5','Eb6'],0.25,'一'], [['F5','F6'],0.5,'幕'],
+         [['Bb4','F5','Bb5'],1,'幕'], [['G4','G5'],0.5,'就'], [['Bb4','Bb5'],0.5,'像']],
+    lh: [['Ab2',0.25], ['Eb3',0.25], ['Ab3',0.25], ['C4',0.25], ['Eb3',0.25], ['Ab3',0.25], ['C4',0.25], ['Eb4',0.25],
+         ['G2',0.25], ['D3',0.25], ['F3',0.25], ['Bb3',0.25], ['D3',0.25], ['G3',0.25], ['Bb3',0.25], ['D4',0.25]]
+  });
+  EOP[46] = () => ({
+    eop: 46, key: 'Eb', beats: 4, vel: 0.92, chords: [{beat:0,text:'Fm'},{beat:2,text:'Bb7'}],
+    rh: [[['G4','Bb4','G5'],0.75,'潮'], [['F4','Ab4','F5'],0.25,'',{tieStart:true}], [['F4','Ab4','F5'],2,'水',{tieEnd:true}],
+         [['G4','G5'],0.5,'将'], [['Bb4','Bb5'],0.5,'我']],
+    lh: [['F2',0.25], ['Eb3',0.25], ['Ab3',0.25], ['C4',0.25], ['Eb3',0.25], ['Ab3',0.25], ['C4',0.25], ['Bb3',0.25],
+         ['Bb2',0.25], ['F3',0.25], ['Ab3',0.25], ['Bb3',0.25], [['D3','F3','Bb3'],1]]
+  });
+  EOP[47] = () => ({
+    eop: 47, key: 'Eb', beats: 4, vel: 0.80, chords: [{beat:0,text:'Eb'}],
+    rh: [[['F5','Ab5','F6'],0.75,'淹'], [['Eb5','G5','Eb6'],0.25,'',{tieStart:true}], [['Eb5','G5','Eb6'],2,'埋',{tieEnd:true}],
+         ['R',0.25], ['Bb4',0.25], ['C5',0.25], ['Bb4',0.25]],
+    lh: [['Eb2',0.25], ['Bb2',0.25], ['Eb3',0.25], ['G3',0.25], ['Bb2',0.25], ['Eb3',0.25], ['G3',0.25], ['Bb3',0.25],
+         [['G3','Bb3','Eb4'],2,'',{arp:true}]]
+  });
+
+  // ---- Outro (EOP 48-56, 1=Eb) ----
+  EOP[48] = () => ({
+    eop: 48, key: 'Eb', beats: 4, vel: 0.72, chords: [{beat:0,text:'Eb'}],
+    rh: [['G4',0.75], ['Bb4',0.25,'',{tieStart:true}], ['Bb4',2,'',{tieEnd:true}], ['R',0.25], ['Bb4',0.25], ['C5',0.25], ['Bb4',0.25]],
+    lh: [['Eb2',0.5], ['Bb2',0.5], ['Eb3',0.5], ['Bb2',0.5], ['F3',1], ['G3',1]]
+  });
+  EOP[49] = () => ({
+    eop: 49, key: 'Eb', beats: 4, vel: 0.72, chords: [{beat:0,text:'Eb'}],
+    rh: [['G4',0.75], ['Bb4',0.25,'',{tieStart:true}], ['Bb4',2,'',{tieEnd:true}], ['R',0.25], ['Eb5',0.25], ['F5',0.25], ['Eb5',0.25]],
+    lh: [['Eb2',0.5], ['Bb2',0.5], ['Eb3',0.5], ['Bb2',0.5], ['F3',1], ['G3',1]]
+  });
+  EOP[50] = () => ({
+    eop: 50, key: 'Eb', beats: 4, vel: 0.74, chords: [{beat:0,text:'Ab'}],
+    rh: [['C5',0.75], ['Eb5',0.25,'',{tieStart:true}], ['Eb5',2,'',{tieEnd:true}], [['Ab4','F5'],0.75], [['Bb4','G5'],0.25]],
+    lh: [['Ab2',0.5], ['Eb3',0.5], ['Ab2',0.5], ['Eb3',0.5], ['Bb3',1], ['C4',1]]
+  });
+  EOP[51] = () => ({
+    eop: 51, key: 'Eb', beats: 4, vel: 0.78, chords: [{beat:0,text:'Eb'}],
+    rh: [[['Bb4','G5'],3], ['R',0.25], [['Bb4','Bb5'],0.25], [['C5','C6'],0.25], [['Bb4','Bb5'],0.25]],
+    lh: [['Eb2',0.5], ['Bb2',0.5], ['Eb3',0.5], ['Bb2',0.5], ['F3',1], ['G3',1]]
+  });
+  EOP[52] = () => ({
+    eop: 52, key: 'Eb', beats: 4, vel: 0.84, chords: [{beat:0,text:'Eb'},{beat:2,text:'Bb/D'}],
+    rh: [[['G4','G5'],0.75], [['Bb4','Bb5'],0.25,'',{tieStart:true}], [['Bb4','Bb5'],0.5,'',{tieEnd:true}], [['G4','G5'],0.5],
+         [['F4','F5'],1,'',{tieStart:true}], [['F4','F5'],0.25,'',{tieEnd:true}], [['G4','G5'],0.25], [['Bb4','Bb5'],0.5]],
+    lh: [['Eb2',0.5], ['Bb2',0.5], ['Eb3',0.5], ['G3',0.5], ['D3',0.5], ['Bb2',0.5], [['D3','F4'],0.5], ['Bb2',0.5]]
+  });
+  EOP[53] = () => ({
+    eop: 53, key: 'Eb', beats: 4, vel: 0.82, chords: [{beat:0,text:'Cm'},{beat:2,text:'Cm/Bb'}],
+    rh: [[['F4','F5'],0.75], [['Eb4','Eb5'],0.25,'',{tieStart:true}], [['Eb4','Eb5'],2,'',{tieEnd:true}],
+         ['R',0.25], [['Eb5','Eb6'],0.25], [['F5','F6'],0.25], [['Eb5','Eb6'],0.25]],
+    lh: [['C3',0.5], ['G3',0.5], [['C3','Eb4'],0.5], ['G3',0.5], ['Bb2',0.5], ['G3',0.5], [['C3','Eb4'],0.5], ['Ab2',0.5]]
+  });
+  EOP[54] = () => ({
+    eop: 54, key: 'Eb', beats: 4, vel: 0.80, chords: [{beat:0,text:'Ab'},{beat:2,text:'Eb/G'},{beat:3,text:'Bb7'}],
+    rh: [[['C5','C6'],0.75], [['Eb5','Eb6'],0.25,'',{tieStart:true}], [['Eb5','Eb6'],0.5,'',{tieEnd:true}], [['Eb5','Eb6'],0.25], [['F5','F6'],0.25],
+         [['Eb5','Eb6'],0.75], [['C5','C6'],0.25,'',{tieStart:true}], [['C5','C6'],0.5,'',{tieEnd:true}], [['C5','C6'],0.5]],
+    lh: [['Ab2',0.5], ['Eb3',0.5], [['Ab2','C4','Eb4'],0.5], ['Eb3',0.5], ['G2',0.5], ['Eb3',0.5], [['Bb2','C4','Eb4'],0.5], ['Eb3',0.5]]
+  });
+  EOP[55] = () => ({
+    eop: 55, key: 'Eb', beats: 4, vel: 0.64, chords: [{beat:0,text:'Bb9sus4 (rit.)'}],
+    rh: [[['Ab5','C6','F6'],2,'',{arp:true}], [['Ab5','C6','F6'],2,'',{arp:true}]],
+    lh: [['Bb2',0.5], ['Bb3',0.5], ['C4',0.5], ['Eb4',0.5], ['F4',2]]
+  });
+  EOP[56] = () => ({
+    eop: 56, key: 'Eb', beats: 4, vel: 0.58, chords: [{beat:0,text:'Ebmaj7'}],
+    rh: [[['Bb3','D4','Eb4','G4'],4,'',{arp:true}]],
+    lh: [['Eb2',4]]
+  });
+
+  // Unfold full song linearly (including D.S. al Coda repeat!)
+  const SECTION_DEFS = [
+    { id: 'intro',   name: '前奏 Intro',         desc: '经典钢琴前奏（弱起 0565 → 3· 5）',    bars: [1,2,3,4,5,6,7,8,9],       key: 'D',  dyn: 'mf → ff → p' },
+    { id: 'verse1',  name: '主歌一 Verse 1',     desc: '爱已不能动 · 含 2/4 进副歌过渡',       bars: [10,11,12,13,14,15,16,17,18], key: 'D', dyn: 'mf' },
+    { id: 'chorus1', name: '副歌一 Chorus 1',    desc: '你怎么舍得让我的泪流向海',             bars: [19,20,21,22,23,24,25,26,27], key: 'D', dyn: 'ff' },
+    { id: 'inter',   name: '间奏 Interlude',     desc: '间奏过渡（原谱 D.S. al Coda）',        bars: [28,29,30,31],             key: 'D',  dyn: 'mf' },
+    { id: 'verse2',  name: '主歌二 Verse 2',     desc: 'D.S. 反复 · 爱已不能动',               bars: [10,11,12,13,14,15,16,17,18], key: 'D', dyn: 'mf' },
+    { id: 'chorus2', name: '副歌二 Chorus 2',    desc: 'D.S. 反复 · 进 Coda 尾声桥段',          bars: [19,20,21,22,23,24,25,26], key: 'D',  dyn: 'ff' },
+    { id: 'bridge',  name: '桥段 Bridge',        desc: 'Coda · 闭上了双眼 · 渐强转 1=♭E',      bars: [32,33,34,35,36,37,38],    key: 'D',  dyn: 'f → fff' },
+    { id: 'final',   name: '最终副歌 · 转 1=♭E', desc: '升半音降E大调 + 十六分音符浪潮伴奏',    bars: [39,40,41,42,43,44,45,46,47], key: 'Eb', dyn: 'ff', modulation: true },
+    { id: 'outro',   name: '尾奏 Outro',          desc: '降E大调前奏回响 · 渐慢收束',            bars: [48,49,50,51,52,53,54,55,56], key: 'Eb', dyn: 'mf → pp' }
+  ];
+
+  const SECTIONS = [];
+  const RAW_MEASURES = [];
+  let barCounter = 1;
+  SECTION_DEFS.forEach(sd => {
+    const startBar = barCounter;
+    sd.bars.forEach(eopNum => {
+      const m = EOP[eopNum]();
+      RAW_MEASURES.push({ ...m, bar: barCounter, secId: sd.id });
+      barCounter++;
+    });
+    SECTIONS.push({ ...sd, startBar, endBar: barCounter - 1 });
+  });
+
+  // Compile score: compute exact absBeat, resolve ties across notes & barlines, detect 8va!
+  function compileScore() {
+    let absCursor = 0;
+    const measures = RAW_MEASURES.map(m => {
+      const barStartBeat = absCursor;
+      const parseTrack = (events, hand) => {
+        let localBeat = 0;
+        return events.map((ev, eIdx) => {
+          const rawNotes = ev[0];
+          const dur = ev[1];
+          const lyric = ev[2] || '';
+          const opts = ev[3] || {};
+          const isRest = rawNotes === 'R' || rawNotes === null;
+          const noteArr = isRest ? [] : (Array.isArray(rawNotes) ? rawNotes : [rawNotes]);
+          const pitches = noteArr.map(parsePitch).sort((a, b) => a.midi - b.midi);
+          const item = {
+            id: `m${m.bar}_${hand}_${eIdx}`,
+            bar: m.bar,
+            hand,
+            beat: localBeat,
+            absBeat: barStartBeat + localBeat,
+            dur,
+            playDur: dur,
+            skipAudio: false,
+            isRest,
+            pitches,
+            lyric,
+            vel: m.vel,
+            tieStart: Boolean(opts.tieStart),
+            tieEnd: Boolean(opts.tieEnd),
+            triplet: Boolean(opts.triplet),
+            arp: Boolean(opts.arp)
+          };
+          localBeat += dur;
+          return item;
+        });
+      };
+
+      const rh = parseTrack(m.rh, 'rh');
+      const lh = parseTrack(m.lh, 'lh');
+      const rhSum = rh.reduce((s, e) => s + e.dur, 0);
+      const lhSum = lh.reduce((s, e) => s + e.dur, 0);
+      if (Math.abs(rhSum - m.beats) > 0.01 || Math.abs(lhSum - m.beats) > 0.01) {
+        console.error(`Beat mismatch in bar ${m.bar} (EOP ${m.eop}): expected ${m.beats}, RH=${rhSum}, LH=${lhSum}`);
+      }
+
+      // Auto-8va on Treble Staff whenever a measure's RH peaks at C6 (84) or higher
+      let maxRhMidi = 0;
+      rh.forEach(ev => ev.pitches.forEach(p => { if (p.midi > maxRhMidi) maxRhMidi = p.midi; }));
+      const use8va = maxRhMidi >= 84;
+
+      absCursor += m.beats;
+      return { ...m, barStartBeat, barEndBeat: absCursor, rh, lh, use8va };
+    });
+
+    // Link ties across entire piece per hand so tied notes sustain seamlessly without re-striking!
+    ['rh', 'lh'].forEach(hand => {
+      const flat = [];
+      measures.forEach(m => m[hand].forEach(ev => flat.push(ev)));
+      for (let i = 0; i < flat.length; i++) {
+        if (flat[i].tieStart && !flat[i].skipAudio) {
+          let totalPlay = flat[i].dur;
+          let j = i + 1;
+          while (j < flat.length && flat[j].tieEnd) {
+            totalPlay += flat[j].dur;
+            flat[j].skipAudio = true;
+            if (!flat[j].tieStart) break;
+            j++;
+          }
+          flat[i].playDur = totalPlay;
+        }
+      }
+    });
+
+    return { measures, totalBeats: absCursor };
+  }
+
+  const SCORE = compileScore();
+  document.getElementById('totalBarBadge').textContent = `完整展开共 ${SCORE.measures.length} 小节`;
+
+  /* =========================================================================
+   * 3. SVG ENGRAVING ENGINE (GRAND STAFF + DUAL-HAND JIANPU + TIES + TRIPLETS + 8va + 2/4)
+   * ========================================================================= */
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs = {}, text = null) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (text !== null) node.textContent = text;
+    return node;
+  }
+
+  function drawTrebleClef(parent, x, trebleTop) {
+    const g = el('g', { transform: `translate(${x}, ${trebleTop})`, fill: 'none', stroke: '#1e1c1a', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    g.appendChild(el('path', {
+      d: 'M 4 33 C -4 34 -9 29 -8 22 C -7 16 -1 13 5 15 C 11 17 12 25 8 30 C 4 34 -2 33 -4 28 C -5 24 -2 20 2 21 C 5 22 5 26 2 28',
+      'stroke-width': '2.3'
+    }));
+    g.appendChild(el('path', {
+      d: 'M 1 34 C -10 34 -13 24 -9 14 C -5 5 6 -2 7 -9 C 8 -14 5 -18 1 -17 C -3 -16 -4 -9 -2 0 L 4 38 C 5 44 2 48 -3 48 C -7 48 -9 45 -8 42 C -7 40 -4 40 -3 42',
+      'stroke-width': '2.1'
+    }));
+    g.appendChild(el('circle', { cx: -5.5, cy: 43, r: 2.3, fill: '#1e1c1a', stroke: 'none' }));
+    parent.appendChild(g);
+  }
+
+  function drawBassClef(parent, x, bassTop) {
+    const g = el('g', { transform: `translate(${x}, ${bassTop})` });
+    g.appendChild(el('circle', { cx: -6, cy: 9, r: 3.1, fill: '#1e1c1a' }));
+    g.appendChild(el('path', {
+      d: 'M -6 9 C -6 2 0 -1 5 1 C 10 3 11 10 8 17 C 5 24 -1 29 -8 32',
+      fill: 'none', stroke: '#1e1c1a', 'stroke-width': '2.6', 'stroke-linecap': 'round'
+    }));
+    g.appendChild(el('circle', { cx: 13.5, cy: 4.5, r: 1.75, fill: '#1e1c1a' }));
+    g.appendChild(el('circle', { cx: 13.5, cy: 13.5, r: 1.75, fill: '#1e1c1a' }));
+    parent.appendChild(g);
+  }
+
+  function drawBrace(parent, x, yTop, yBot) {
+    const mid = (yTop + yBot) / 2;
+    const h = yBot - yTop;
+    const d = `M ${x} ${yTop}
+               C ${x - 11} ${yTop + h * 0.08}, ${x - 4} ${mid - h * 0.14}, ${x - 12} ${mid}
+               C ${x - 4} ${mid + h * 0.14}, ${x - 11} ${yBot - h * 0.08}, ${x} ${yBot}`;
+    parent.appendChild(el('path', { d, fill: 'none', stroke: '#1e1c1a', 'stroke-width': '2.1', 'stroke-linecap': 'round' }));
+  }
+
+  function drawAccidental(parent, type, x, y, scale = 1, color = '#1e1c1a') {
+    const g = el('g', { transform: `translate(${x}, ${y}) scale(${scale})` });
+    if (type === 1 || type === '#') {
+      g.appendChild(el('line', { x1: -2.2, y1: -7.5, x2: -2.2, y2: 7.5, stroke: color, 'stroke-width': '1.2' }));
+      g.appendChild(el('line', { x1: 2.2,  y1: -8.5, x2: 2.2,  y2: 6.5, stroke: color, 'stroke-width': '1.2' }));
+      g.appendChild(el('line', { x1: -5, y1: -1.8, x2: 5, y2: -3.8, stroke: color, 'stroke-width': '2.1' }));
+      g.appendChild(el('line', { x1: -5, y1: 3.4,  x2: 5, y2: 1.4,  stroke: color, 'stroke-width': '2.1' }));
+    } else if (type === -1 || type === 'b') {
+      g.appendChild(el('line', { x1: -2.5, y1: -11, x2: -2.5, y2: 5.5, stroke: color, 'stroke-width': '1.4' }));
+      g.appendChild(el('path', {
+        d: 'M -2.5 -0.8 C 2.5 -4.2 5.2 -0.5 3.2 2.8 C 1.8 4.8 -0.8 5.2 -2.5 5.4',
+        fill: 'none', stroke: color, 'stroke-width': '1.8', 'stroke-linecap': 'round'
+      }));
+    } else if (type === 0 || type === 'n') {
+      g.appendChild(el('line', { x1: -2.4, y1: -8.5, x2: -2.4, y2: 3.5, stroke: color, 'stroke-width': '1.2' }));
+      g.appendChild(el('line', { x1: 2.4,  y1: -3.5, x2: 2.4,  y2: 8.5, stroke: color, 'stroke-width': '1.2' }));
+      g.appendChild(el('line', { x1: -2.6, y1: -2.4, x2: 2.6, y2: -3.8, stroke: color, 'stroke-width': '2.0' }));
+      g.appendChild(el('line', { x1: -2.6, y1: 3.8,  x2: 2.6, y2: 2.4,  stroke: color, 'stroke-width': '2.0' }));
+    }
+    parent.appendChild(g);
+  }
+
+  function drawArpeggioWave(parent, x, yTop, yBot, color = '#44403c') {
+    const h = Math.max(14, yBot - yTop);
+    const steps = Math.max(3, Math.round(h / 5));
+    const stepH = h / steps;
+    let d = `M ${x} ${yTop}`;
+    for (let i = 0; i < steps; i++) {
+      const y1 = yTop + i * stepH + stepH * 0.5;
+      const y2 = yTop + (i + 1) * stepH;
+      const dx = (i % 2 === 0) ? -2.2 : 2.2;
+      d += ` Q ${x + dx} ${y1} ${x} ${y2}`;
+    }
+    parent.appendChild(el('path', { d, fill: 'none', stroke: color, 'stroke-width': '1.3', 'stroke-linecap': 'round' }));
+  }
+
+  function drawStaffRest(parent, dur, x, staffTop, cls) {
+    const g = el('g', { class: cls });
+    if (dur >= 4) {
+      g.appendChild(el('rect', { x: x - 5, y: staffTop + 9, width: 10, height: 4.5, fill: '#1e1c1a' }));
+    } else if (dur >= 2) {
+      g.appendChild(el('rect', { x: x - 5, y: staffTop + 13.5, width: 10, height: 4.5, fill: '#1e1c1a' }));
+    } else if (dur >= 1) {
+      g.appendChild(el('path', {
+        d: `M ${x - 2} ${staffTop + 7} L ${x + 3} ${staffTop + 13} L ${x - 2} ${staffTop + 19} L ${x + 2.5} ${staffTop + 25} C ${x - 2} ${staffTop + 24} ${x - 3} ${staffTop + 29} ${x + 1} ${staffTop + 31}`,
+        fill: 'none', stroke: '#1e1c1a', 'stroke-width': '2.0', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+      }));
+    } else if (dur >= 0.5) {
+      g.appendChild(el('circle', { cx: x - 2, cy: staffTop + 14.5, r: 2.1, fill: '#1e1c1a' }));
+      g.appendChild(el('path', {
+        d: `M ${x - 1} ${staffTop + 16} Q ${x + 3} ${staffTop + 16} ${x + 4} ${staffTop + 12} L ${x - 1} ${staffTop + 27}`,
+        fill: 'none', stroke: '#1e1c1a', 'stroke-width': '1.7', 'stroke-linecap': 'round'
+      }));
+    } else {
+      g.appendChild(el('circle', { cx: x - 1.5, cy: staffTop + 12, r: 1.9, fill: '#1e1c1a' }));
+      g.appendChild(el('circle', { cx: x - 3, cy: staffTop + 19, r: 1.9, fill: '#1e1c1a' }));
+      g.appendChild(el('path', {
+        d: `M ${x - 0.5} ${staffTop + 13} Q ${x + 3} ${staffTop + 13} ${x + 4} ${staffTop + 10} L ${x - 2} ${staffTop + 28}`,
+        fill: 'none', stroke: '#1e1c1a', 'stroke-width': '1.6', 'stroke-linecap': 'round'
+      }));
+    }
+    parent.appendChild(g);
+  }
+
+  function stepToY(step, isTreble, staffTop) {
+    const topStep = isTreble ? 38 : 26;
+    return staffTop + (topStep - step) * 4.5;
+  }
+
+  function isDotted(dur) {
+    return Math.abs(dur - 0.75) < 0.015 || Math.abs(dur - 1.5) < 0.015 || Math.abs(dur - 3) < 0.015;
+  }
+  function isHollow(dur) { return dur >= 1.95; }
+  function beamCount(dur, triplet) {
+    if (triplet) return 1; // 8th-note triplet = 1 beam/underline
+    if (dur <= 0.27) return 2;
+    if (dur <= 0.77) return 1;
+    return 0;
+  }
+
+  function drawKeySignature(parent, keyName, xStart, trebleTop, bassTop) {
+    const k = KEYS[keyName];
+    const type = k.sigType === 'sharp' ? 1 : -1;
+    const dx = k.sigType === 'sharp' ? 9.5 : 9;
+    k.trebleSigSteps.forEach((st, i) => drawAccidental(parent, type, xStart + i * dx, stepToY(st, true, trebleTop), 0.9));
+    k.bassSigSteps.forEach((st, i) => drawAccidental(parent, type, xStart + i * dx, stepToY(st, false, bassTop), 0.9));
+    return k.sigCount * dx + 5;
+  }
+
+  function drawTimeSig(parent, num, den, x, trebleTop, bassTop) {
+    [trebleTop, bassTop].forEach(stTop => {
+      parent.appendChild(el('text', { x, y: stTop + 16, 'text-anchor': 'middle', 'font-size': '18', 'font-weight': '800', 'font-family': 'Georgia, serif', fill: '#1e1c1a' }, String(num)));
+      parent.appendChild(el('text', { x, y: stTop + 34, 'text-anchor': 'middle', 'font-size': '18', 'font-weight': '800', 'font-family': 'Georgia, serif', fill: '#1e1c1a' }, String(den)));
+    });
+  }
+
+  // Render Grand Staff notes for one measure & one hand
+  function renderStaffTrack(parent, events, keyName, beats, isTreble, staffTop, x0, barWidth, handCls, use8va) {
+    const k = KEYS[keyName];
+    const accState = {};
+    const getAccState = (letter, oct) => {
+      const id = letter + oct;
+      return id in accState ? accState[id] : k.acc[letter];
+    };
+
+    const padL = 18;
+    const padR = 12;
+    const usableW = Math.max(20, barWidth - padL - padR);
+    const beatToX = (b) => x0 + padL + (b / beats) * usableW;
+    const octShift = (isTreble && use8va) ? -7 : 0; // visual step shift for 8va
+
+    // Draw 8va bracket above treble staff when active
+    if (isTreble && use8va) {
+      const y8 = staffTop - 22;
+      parent.appendChild(el('text', { x: x0 + 22, y: y8 + 3, 'font-size': '10.5', 'font-style': 'italic', 'font-weight': '700', 'font-family': 'Georgia, serif', fill: '#57534e' }, '8va'));
+      parent.appendChild(el('line', { x1: x0 + 43, y1: y8, x2: x0 + barWidth - 6, y2: y8, stroke: '#78716c', 'stroke-width': '1', 'stroke-dasharray': '4,3' }));
+      parent.appendChild(el('line', { x1: x0 + barWidth - 6, y1: y8, x2: x0 + barWidth - 6, y2: y8 + 6, stroke: '#78716c', 'stroke-width': '1' }));
+    }
+
+    // Group beamable notes within each beat
+    const beamGroups = [];
+    let curGroup = null;
+    events.forEach((ev, idx) => {
+      const bc = !ev.isRest ? beamCount(ev.dur, ev.triplet) : 0;
+      const beatBucket = Math.floor(ev.beat + 0.001);
+      if (bc > 0) {
+        if (curGroup && curGroup.bucket === beatBucket && curGroup.triplet === ev.triplet) {
+          curGroup.items.push({ ev, idx, bc });
+        } else {
+          curGroup = { bucket: beatBucket, triplet: ev.triplet, items: [{ ev, idx, bc }] };
+          beamGroups.push(curGroup);
+        }
+      } else {
+        curGroup = null;
+      }
+    });
+
+    const beamedSet = new Map();
+    beamGroups.forEach(grp => {
+      if (grp.items.length >= 2) {
+        const midStep = isTreble ? 34 : 22;
+        let sumStep = 0, cnt = 0;
+        grp.items.forEach(({ ev }) => ev.pitches.forEach(p => { sumStep += (p.step + octShift); cnt++; }));
+        grp.stemUp = (sumStep / Math.max(1, cnt)) < midStep;
+        grp.items.forEach((it, pi) => beamedSet.set(it.idx, { grp, pi }));
+      }
+    });
+
+    const stemMeta = new Map();
+    const notePositions = new Map(); // idx -> { cx, topY, botY, stemUp }
+
+    events.forEach((ev, idx) => {
+      const cx = beatToX(ev.beat);
+      if (ev.isRest) {
+        drawStaffRest(parent, ev.dur, cx, staffTop, handCls);
+        return;
+      }
+
+      const dispSteps = ev.pitches.map(p => p.step + octShift);
+      const midStep = isTreble ? 34 : 22;
+      const beamInfo = beamedSet.get(idx);
+      const meanStep = dispSteps.reduce((s, v) => s + v, 0) / dispSteps.length;
+      const stemUp = beamInfo ? beamInfo.grp.stemUp : (meanStep < midStep);
+      const hollow = isHollow(ev.dur);
+      const hasStem = ev.dur < 3.9;
+      const dotted = isDotted(ev.dur);
+
+      const gNote = el('g', { class: `${handCls} note-group`, 'data-ev': ev.id });
+
+      const offsets = dispSteps.map(() => 0);
+      for (let i = 1; i < dispSteps.length; i++) {
+        if (dispSteps[i] - dispSteps[i - 1] === 1 && offsets[i - 1] === 0) {
+          offsets[i] = stemUp ? 7.8 : -7.8;
+        }
+      }
+
+      const topLineStep = isTreble ? 38 : 26;
+      const botLineStep = isTreble ? 30 : 18;
+      const minStep = dispSteps[0];
+      const maxStep = dispSteps[dispSteps.length - 1];
+      for (let st = topLineStep + 2; st <= maxStep; st += 2) {
+        const ly = stepToY(st, isTreble, staffTop);
+        gNote.appendChild(el('line', { x1: cx - 7.8, y1: ly, x2: cx + 7.8, y2: ly, stroke: '#1e1c1a', 'stroke-width': '0.95' }));
+      }
+      for (let st = botLineStep - 2; st >= minStep; st -= 2) {
+        const ly = stepToY(st, isTreble, staffTop);
+        gNote.appendChild(el('line', { x1: cx - 7.8, y1: ly, x2: cx + 7.8, y2: ly, stroke: '#1e1c1a', 'stroke-width': '0.95' }));
+      }
+
+      const topY = stepToY(maxStep, isTreble, staffTop);
+      const botY = stepToY(minStep, isTreble, staffTop);
+      notePositions.set(idx, { cx, topY, botY, stemUp, ev });
+
+      if (ev.arp && ev.pitches.length >= 2) {
+        drawArpeggioWave(gNote, cx - 10, topY - 4, botY + 4, '#44403c');
+      }
+
+      let accShift = 0;
+      ev.pitches.forEach((p, pi) => {
+        const ny = stepToY(dispSteps[pi], isTreble, staffTop);
+        const nx = cx + offsets[pi];
+        const expected = getAccState(p.letter, p.octave);
+        if (p.acc !== expected) {
+          drawAccidental(gNote, p.acc, cx - (ev.arp ? 17 : 11) - accShift * 7.5, ny, 0.82, '#1e1c1a');
+          accState[p.letter + p.octave] = p.acc;
+          accShift++;
+        }
+
+        gNote.appendChild(el('ellipse', {
+          cx: nx, cy: ny, rx: hollow ? 4.8 : 4.5, ry: 3.4,
+          transform: `rotate(-18 ${nx} ${ny})`,
+          fill: hollow ? '#fdfbf7' : '#1e1c1a',
+          stroke: '#1e1c1a',
+          'stroke-width': hollow ? '1.7' : '0.75',
+          class: 'note-el', 'data-note-ev': ev.id
+        }));
+
+        if (dotted) {
+          const dy = (dispSteps[pi] % 2 === 0) ? -2.2 : 0;
+          gNote.appendChild(el('circle', {
+            cx: cx + (offsets[pi] > 0 ? 15 : 8.2), cy: ny + dy, r: 1.55,
+            fill: '#1e1c1a', class: 'note-el', 'data-note-ev': ev.id
+          }));
+        }
+      });
+
+      if (hasStem) {
+        const stemX = stemUp ? cx + 4.1 : cx - 4.1;
+        if (beamInfo) {
+          stemMeta.set(idx, { stemX, topY, botY, stemUp, gNote, ev });
+        } else {
+          const yStart = stemUp ? botY : topY;
+          const yEnd = stemUp ? Math.min(topY - 24, staffTop + 18) : Math.max(botY + 24, staffTop + 18);
+          gNote.appendChild(el('line', {
+            x1: stemX, y1: yStart, x2: stemX, y2: yEnd,
+            stroke: '#1e1c1a', 'stroke-width': '1.25', class: 'note-el', 'data-note-ev': ev.id
+          }));
+          const bc = beamCount(ev.dur, ev.triplet);
+          for (let f = 0; f < bc; f++) {
+            const fy = stemUp ? yEnd + f * 5 : yEnd - f * 5;
+            const dFlag = stemUp
+              ? `M ${stemX} ${fy} C ${stemX + 5.5} ${fy + 3} ${stemX + 8.5} ${fy + 8} ${stemX + 4.5} ${fy + 12}`
+              : `M ${stemX} ${fy} C ${stemX + 5.5} ${fy - 3} ${stemX + 8.5} ${fy - 8} ${stemX + 4.5} ${fy - 12}`;
+            gNote.appendChild(el('path', { d: dFlag, fill: 'none', stroke: '#1e1c1a', 'stroke-width': '1.8', 'stroke-linecap': 'round' }));
+          }
+        }
+      }
+      parent.appendChild(gNote);
+    });
+
+    // Draw Ties on Staff
+    events.forEach((ev, idx) => {
+      if (!ev.tieStart) return;
+      const p1 = notePositions.get(idx);
+      if (!p1) return;
+      const next = notePositions.get(idx + 1);
+      const yCurve = p1.stemUp ? p1.botY + 5.5 : p1.topY - 5.5;
+      const arch = p1.stemUp ? 7.5 : -7.5;
+      const xStart = p1.cx + 4;
+      const xEnd = next ? (next.cx - 4) : (x0 + barWidth - 2);
+      const xm = (xStart + xEnd) / 2;
+      parent.appendChild(el('path', {
+        d: `M ${xStart} ${yCurve} Q ${xm} ${yCurve + arch} ${xEnd} ${yCurve}`,
+        fill: 'none', stroke: '#1e1c1a', 'stroke-width': '1.3', 'stroke-linecap': 'round', class: handCls
+      }));
+    });
+    // Incoming tie from previous barline
+    if (events.length && events[0].tieEnd && notePositions.has(0)) {
+      const p0 = notePositions.get(0);
+      const yCurve = p0.stemUp ? p0.botY + 5.5 : p0.topY - 5.5;
+      const arch = p0.stemUp ? 6.5 : -6.5;
+      parent.appendChild(el('path', {
+        d: `M ${x0 + 2} ${yCurve} Q ${(x0 + p0.cx) / 2} ${yCurve + arch} ${p0.cx - 4} ${yCurve}`,
+        fill: 'none', stroke: '#1e1c1a', 'stroke-width': '1.3', 'stroke-linecap': 'round', class: handCls
+      }));
+    }
+
+    // Draw Beams & Triplet brackets
+    beamGroups.forEach(grp => {
+      if (grp.items.length < 2) return;
+      const metas = grp.items.map(it => ({ ...it, meta: stemMeta.get(it.idx) })).filter(x => x.meta);
+      if (metas.length < 2) return;
+      const first = metas[0].meta;
+      const last  = metas[metas.length - 1].meta;
+      const stemUp = grp.stemUp;
+
+      let y1 = stemUp ? first.topY - 24 : first.botY + 24;
+      let y2 = stemUp ? last.topY  - 24 : last.botY  + 24;
+      const maxDiff = Math.min(10, Math.abs(last.stemX - first.stemX) * 0.20);
+      if (y2 - y1 > maxDiff) { const m = (y1 + y2) / 2; y1 = m - maxDiff / 2; y2 = m + maxDiff / 2; }
+      if (y1 - y2 > maxDiff) { const m = (y1 + y2) / 2; y1 = m + maxDiff / 2; y2 = m - maxDiff / 2; }
+
+      const beamYAt = (x) => (last.stemX === first.stemX) ? y1 : y1 + ((x - first.stemX) / (last.stemX - first.stemX)) * (y2 - y1);
+      let shift = 0;
+      metas.forEach(({ meta }) => {
+        const by = beamYAt(meta.stemX);
+        if (stemUp) { const minN = meta.topY - 17; if (by > minN) shift = Math.min(shift, minN - by); }
+        else        { const maxN = meta.botY + 17; if (by < maxN) shift = Math.max(shift, maxN - by); }
+      });
+      y1 += shift; y2 += shift;
+
+      metas.forEach(({ meta }) => {
+        const by = beamYAt(meta.stemX);
+        meta.gNote.appendChild(el('line', {
+          x1: meta.stemX, y1: stemUp ? meta.botY : meta.topY, x2: meta.stemX, y2: by,
+          stroke: '#1e1c1a', 'stroke-width': '1.25', class: 'note-el', 'data-note-ev': meta.ev.id
+        }));
+      });
+
+      const gBeam = el('g', { class: handCls });
+      const drawBeamSeg = (xa, xb, level) => {
+        const offset = (stemUp ? 1 : -1) * level * 4.8;
+        const ya = beamYAt(xa) + offset;
+        const yb = beamYAt(xb) + offset;
+        gBeam.appendChild(el('path', {
+          d: `M ${xa - 0.5} ${ya - 1.5} L ${xb + 0.5} ${yb - 1.5} L ${xb + 0.5} ${yb + 1.5} L ${xa - 0.5} ${ya + 1.5} Z`,
+          fill: '#1e1c1a'
+        }));
+      };
+      drawBeamSeg(first.stemX, last.stemX, 0);
+
+      // Triplet "3" label
+      if (grp.triplet) {
+        const xm = (first.stemX + last.stemX) / 2;
+        const ym = beamYAt(xm) + (stemUp ? -5 : 12);
+        gBeam.appendChild(el('text', {
+          x: xm, y: ym, 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '800',
+          'font-style': 'italic', 'font-family': 'Georgia, serif', fill: '#1e1c1a'
+        }, '3'));
+      }
+
+      let i = 0;
+      while (i < metas.length) {
+        if (metas[i].bc >= 2) {
+          let j = i;
+          while (j + 1 < metas.length && metas[j + 1].bc >= 2) j++;
+          if (j > i) drawBeamSeg(metas[i].meta.stemX, metas[j].meta.stemX, 1);
+          else {
+            const sx = metas[i].meta.stemX;
+            const tx = (i === metas.length - 1) ? sx - 8 : sx + 8;
+            drawBeamSeg(Math.min(sx, tx), Math.max(sx, tx), 1);
+          }
+          i = j + 1;
+        } else i++;
+      }
+      parent.appendChild(gBeam);
+    });
+  }
+
+  // Render Authentic Chinese Dual-Hand Jianpu Track
+  function renderJianpuTrack(parent, events, keyName, beats, baseY, x0, barWidth, handCls, showLyrics, lyricY) {
+    const padL = 18;
+    const padR = 12;
+    const usableW = Math.max(20, barWidth - padL - padR);
+    const beatToX = (b) => x0 + padL + (b / beats) * usableW;
+    const handColor = handCls === 'hand-rh-el' ? '#1c1b18' : '#3a332d';
+    const isDense = events.length >= 12;
+
+    const gRow = el('g', { class: handCls });
+
+    const ulGroups = [];
+    let cur = null;
+    events.forEach(ev => {
+      const lvl = beamCount(ev.dur, ev.triplet);
+      const bkt = Math.floor(ev.beat + 0.001);
+      if (lvl > 0) {
+        if (cur && cur.bkt === bkt && cur.triplet === ev.triplet) cur.items.push({ ev, lvl });
+        else { cur = { bkt, triplet: ev.triplet, items: [{ ev, lvl }] }; ulGroups.push(cur); }
+      } else {
+        cur = null;
+      }
+    });
+
+    const evBottomY = new Map();
+    const evTopY = new Map();
+
+    events.forEach((ev, idx) => {
+      const cx = beatToX(ev.beat);
+      const gEv = el('g', { 'data-jp-ev': ev.id });
+
+      if (ev.isRest) {
+        gEv.appendChild(el('text', {
+          x: cx, y: baseY, 'text-anchor': 'middle', 'font-size': isDense ? '13.5' : '15',
+          'font-family': '"Georgia", serif', 'font-weight': '700', fill: '#78716c',
+          class: 'jp-el', 'data-jp-note': ev.id
+        }, '0'));
+        evBottomY.set(ev.id, baseY + 3);
+        evTopY.set(ev.id, baseY - 12);
+      } else {
+        const sortedDesc = [...ev.pitches].sort((a, b) => b.midi - a.midi);
+        const jpNotes = sortedDesc.map(p => pitchToJianpu(p, keyName));
+        const stackGap = jpNotes.length >= 4 ? 10.5 : (jpNotes.length >= 3 ? 11.5 : 13);
+        const startY = jpNotes.length === 1 ? baseY : baseY - (jpNotes.length - 1) * (stackGap * 0.52);
+        let lowestY = baseY;
+        let highestY = startY - 12;
+
+        if (ev.arp && jpNotes.length >= 2) {
+          drawArpeggioWave(gEv, cx - 9, startY - 10, startY + (jpNotes.length - 1) * stackGap + 2, '#57534e');
+        }
+
+        jpNotes.forEach((jn, ni) => {
+          const ny = startY + ni * stackGap;
+          lowestY = Math.max(lowestY, ny);
+
+          const isMain = ni === 0;
+          const fontSize = jpNotes.length >= 4 ? 10.5 : (jpNotes.length >= 3 ? 11.5 : (jpNotes.length === 2 ? 12.8 : (isDense ? 13 : 15)));
+
+          if (jn.acc) {
+            gEv.appendChild(el('text', {
+              x: cx - 7.2, y: ny - 3.5, 'text-anchor': 'middle',
+              'font-size': '9.5', 'font-weight': '700', fill: '#9a3412',
+              class: 'jp-el', 'data-jp-note': ev.id
+            }, jn.acc === '#' ? '♯' : '♭'));
+          }
+
+          gEv.appendChild(el('text', {
+            x: cx, y: ny, 'text-anchor': 'middle', 'font-size': String(fontSize),
+            'font-family': '"Georgia", serif', 'font-weight': isMain ? '700' : '600',
+            fill: isMain ? handColor : '#57534e', class: 'jp-el', 'data-jp-note': ev.id
+          }, jn.deg));
+
+          if (jn.octOffset > 0) {
+            for (let d = 0; d < jn.octOffset; d++) {
+              const dy = ny - fontSize + 2.2 - d * 3.1;
+              highestY = Math.min(highestY, dy - 2);
+              gEv.appendChild(el('circle', {
+                cx, cy: dy, r: 1.25,
+                fill: isMain ? handColor : '#57534e', class: 'jp-el', 'data-jp-note': ev.id
+              }));
+            }
+          }
+          if (jn.octOffset < 0 && ni < jpNotes.length - 1) {
+            for (let d = 0; d < -jn.octOffset; d++) {
+              gEv.appendChild(el('circle', {
+                cx, cy: ny + 2.6 + d * 3.0, r: 1.15,
+                fill: '#57534e', class: 'jp-el', 'data-jp-note': ev.id
+              }));
+            }
+          }
+        });
+
+        const bc = beamCount(ev.dur, ev.triplet);
+        const ulBase = lowestY + 3.2;
+        evBottomY.set(ev.id, ulBase);
+        evTopY.set(ev.id, highestY);
+
+        const bottomJn = jpNotes[jpNotes.length - 1];
+        if (bottomJn.octOffset < 0) {
+          const dotStartY = ulBase + bc * 3.3 + 2.8;
+          for (let d = 0; d < -bottomJn.octOffset; d++) {
+            gEv.appendChild(el('circle', {
+              cx, cy: dotStartY + d * 3.2, r: 1.25,
+              fill: jpNotes.length === 1 ? handColor : '#57534e', class: 'jp-el', 'data-jp-note': ev.id
+            }));
+          }
+        }
+
+        if (isDotted(ev.dur)) {
+          gEv.appendChild(el('circle', {
+            cx: cx + 7.5, cy: startY - 4, r: 1.5,
+            fill: handColor, class: 'jp-el', 'data-jp-note': ev.id
+          }));
+        }
+
+        const wholeDashes = Math.floor(ev.dur + 0.001) - 1;
+        if (wholeDashes > 0) {
+          for (let d = 1; d <= wholeDashes; d++) {
+            const dx = beatToX(ev.beat + d);
+            gEv.appendChild(el('line', {
+              x1: dx - 5, y1: baseY - 4.5, x2: dx + 5, y2: baseY - 4.5,
+              stroke: handColor, 'stroke-width': '1.5', 'stroke-linecap': 'round'
+            }));
+          }
+        }
+      }
+
+      // Jianpu tie arc above note
+      if (ev.tieStart) {
+        const nextEv = events[idx + 1];
+        const yTie = (evTopY.get(ev.id) || (baseY - 14)) - 3;
+        const xA = cx + 2;
+        const xB = nextEv ? (beatToX(nextEv.beat) - 2) : (x0 + barWidth - 3);
+        const xm = (xA + xB) / 2;
+        gEv.appendChild(el('path', {
+          d: `M ${xA} ${yTie} Q ${xm} ${yTie - 7} ${xB} ${yTie}`,
+          fill: 'none', stroke: '#44403c', 'stroke-width': '1.15', 'stroke-linecap': 'round'
+        }));
+      }
+
+      if (showLyrics && ev.lyric) {
+        gEv.appendChild(el('text', {
+          x: cx, y: lyricY, 'text-anchor': 'middle',
+          'font-size': ev.lyric.length > 1 ? '11.5' : '12.8', 'font-weight': '600',
+          'font-family': '"Noto Serif SC", "PingFang SC", "Microsoft YaHei", serif',
+          fill: '#2c2620'
+        }, ev.lyric));
+      }
+
+      gRow.appendChild(gEv);
+    });
+
+    // Underlines & Triplet brackets in Jianpu
+    ulGroups.forEach(grp => {
+      const ys = grp.items.map(it => evBottomY.get(it.ev.id) || (baseY + 3.2));
+      const yLine1 = Math.max(...ys);
+      const xStart = beatToX(grp.items[0].ev.beat) - 5;
+      const xEnd   = beatToX(grp.items[grp.items.length - 1].ev.beat) + 5;
+      gRow.appendChild(el('line', { x1: xStart, y1: yLine1, x2: xEnd, y2: yLine1, stroke: handColor, 'stroke-width': '1.25' }));
+
+      if (grp.triplet) {
+        const topYs = grp.items.map(it => evTopY.get(it.ev.id) || (baseY - 14));
+        const yt = Math.min(...topYs) - 5;
+        const xm = (xStart + xEnd) / 2;
+        gRow.appendChild(el('path', {
+          d: `M ${xStart} ${yt + 3} L ${xStart} ${yt} L ${xm - 5} ${yt} M ${xm + 5} ${yt} L ${xEnd} ${yt} L ${xEnd} ${yt + 3}`,
+          fill: 'none', stroke: '#57534e', 'stroke-width': '1'
+        }));
+        gRow.appendChild(el('text', { x: xm, y: yt + 3, 'text-anchor': 'middle', 'font-size': '9.5', 'font-weight': '700', fill: '#57534e' }, '3'));
+      }
+
+      let i = 0;
+      while (i < grp.items.length) {
+        if (grp.items[i].lvl >= 2) {
+          let j = i;
+          while (j + 1 < grp.items.length && grp.items[j + 1].lvl >= 2) j++;
+          const xa = beatToX(grp.items[i].ev.beat) - 4.5;
+          const xb = beatToX(grp.items[j].ev.beat) + 4.5;
+          gRow.appendChild(el('line', { x1: xa, y1: yLine1 + 3.1, x2: xb, y2: yLine1 + 3.1, stroke: handColor, 'stroke-width': '1.25' }));
+          i = j + 1;
+        } else i++;
+      }
+    });
+
+    parent.appendChild(gRow);
+  }
+
+  /* =========================================================================
+   * 4. FULL SCORE RENDERER (RESPONSIVE SYSTEM PACKING WITH 2/4 SUPPORT)
+   * ========================================================================= */
+  let currentView = 'both';
+  const measureGeometry = new Map();
+
+  function renderFullScore() {
+    const container = document.getElementById('scoreContainer');
+    container.innerHTML = '';
+    measureGeometry.clear();
+
+    const showStaff  = currentView === 'both' || currentView === 'staff';
+    const showJianpu = currentView === 'both' || currentView === 'jianpu';
+    const W = 1040;
+
+    // Pack measures cleanly into systems (target <= 8 beats per system; allow 9 beats only when pickup 1-beat starts Intro!)
+    const systems = [];
+    SECTIONS.forEach(sec => {
+      const secMeasures = SCORE.measures.filter(m => m.bar >= sec.startBar && m.bar <= sec.endBar);
+      let idx = 0;
+      while (idx < secMeasures.length) {
+        const row = [];
+        let beatsInRow = 0;
+        const maxBeats = (sec.id === 'intro' && idx === 0) ? 9 : 8.1;
+        while (idx < secMeasures.length) {
+          const nextM = secMeasures[idx];
+          if (row.length > 0 && beatsInRow + nextM.beats > maxBeats) break;
+          row.push(nextM);
+          beatsInRow += nextM.beats;
+          idx++;
+        }
+        systems.push({
+          section: (row[0].bar === sec.startBar) ? sec : null,
+          secRef: sec,
+          measures: row,
+          isFirstOverall: row[0].bar === 1
+        });
+      }
+    });
+
+    let prevTimeSigBeats = 4;
+
+    systems.forEach(sys => {
+      if (sys.section) {
+        const banner = document.createElement('div');
+        banner.className = 'section-banner' + (sys.section.modulation ? ' modulation' : '');
+        banner.id = 'sec-anchor-' + sys.section.id;
+        banner.innerHTML = `
+          <span class="sec-name">${sys.section.name}</span>
+          <span class="sec-desc">（第 ${sys.section.startBar}–${sys.section.endBar} 小节 · ${sys.section.desc}）</span>
+          <span class="sec-dyn">${sys.section.dyn}</span>
+        `;
+        container.appendChild(banner);
+      }
+
+      const block = document.createElement('div');
+      block.className = 'system-block';
+
+      let curY = 26;
+      const chordY = 15;
+
+      let trebleTop = 0, bassTop = 0, staffBottom = 0;
+      if (showStaff) {
+        trebleTop = curY + 26; // extra room for 8va bracket
+        bassTop = trebleTop + 76;
+        staffBottom = bassTop + 36;
+        curY = staffBottom + 24;
+      }
+
+      let jpRhY = 0, jpLyricY = 0, jpLhY = 0, jpTop = 0, jpBottom = 0;
+      if (showJianpu) {
+        jpTop = curY + 4;
+        jpRhY = jpTop + 36;
+        jpLyricY = jpRhY + 40;
+        jpLhY = jpLyricY + 38;
+        jpBottom = jpLhY + 26;
+        curY = jpBottom + 10;
+      } else if (showStaff) {
+        jpLyricY = staffBottom + 20;
+        curY = jpLyricY + 12;
+      }
+
+      const H = curY + 6;
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'system-svg' });
+
+      const firstBarKey = sys.measures[0].key;
+      const kInfo = KEYS[firstBarKey];
+
+      const leftEdge = 24;
+      let musicX = leftEdge + 10;
+
+      if (showStaff) {
+        drawBrace(svg, leftEdge - 2, trebleTop, staffBottom);
+        svg.appendChild(el('line', { x1: leftEdge, y1: trebleTop, x2: leftEdge, y2: staffBottom, stroke: '#1e1c1a', 'stroke-width': '1.6' }));
+        drawTrebleClef(svg, leftEdge + 18, trebleTop);
+        drawBassClef(svg, leftEdge + 17, bassTop);
+        const ksW = drawKeySignature(svg, firstBarKey, leftEdge + 38, trebleTop, bassTop);
+        musicX = leftEdge + 38 + ksW;
+
+        if (sys.isFirstOverall) {
+          drawTimeSig(svg, 4, 4, musicX + 7, trebleTop, bassTop);
+          musicX += 21;
+        }
+      } else {
+        musicX = leftEdge + 54;
+      }
+
+      if (showJianpu) {
+        drawBrace(svg, leftEdge - 2, jpRhY - 18, jpLhY + 10);
+        svg.appendChild(el('text', { x: leftEdge + 18, y: jpRhY - 2, 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: '#1d4ed8', 'font-family': 'system-ui, sans-serif' }, '右手'));
+        svg.appendChild(el('text', { x: leftEdge + 18, y: jpLhY - 2, 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: '#be123c', 'font-family': 'system-ui, sans-serif' }, '左手'));
+        if (!showStaff) {
+          svg.appendChild(el('text', { x: leftEdge + 40, y: jpRhY - 2, 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '700', fill: firstBarKey === 'Eb' ? '#b45309' : '#6b6459' }, kInfo.label));
+        }
+      }
+
+      const rightEdge = W - 12;
+      const totalSpan = rightEdge - musicX;
+      // Scale measure width proportionally to its beat weight (min 4 beats baseline = 8 beats per full system)
+      const rowBeatSum = sys.measures.reduce((s, m) => s + m.beats, 0);
+      const denomBeats = Math.max(8, rowBeatSum);
+      const pxPerBeat = totalSpan / denomBeats;
+      const actualEnd = musicX + rowBeatSum * pxPerBeat;
+
+      if (showStaff) {
+        for (let l = 0; l < 5; l++) {
+          svg.appendChild(el('line', { x1: leftEdge, y1: trebleTop + l * 9, x2: actualEnd, y2: trebleTop + l * 9, stroke: '#44403c', 'stroke-width': '0.9' }));
+          svg.appendChild(el('line', { x1: leftEdge, y1: bassTop + l * 9, x2: actualEnd, y2: bassTop + l * 9, stroke: '#44403c', 'stroke-width': '0.9' }));
+        }
+      }
+      if (showJianpu) {
+        svg.appendChild(el('rect', {
+          x: musicX, y: jpTop - 2, width: actualEnd - musicX, height: jpBottom - jpTop + 2,
+          fill: 'rgba(243, 237, 224, 0.36)', rx: '4'
+        }));
+      }
+
+      let curX = musicX;
+      sys.measures.forEach((m, mi) => {
+        const barWidth = m.beats * pxPerBeat;
+        const x0 = curX;
+        const x1 = x0 + barWidth;
+        curX = x1;
+
+        const hitTop = showStaff ? trebleTop - 20 : jpTop - 6;
+        const hitBot = showJianpu ? jpBottom + 2 : jpLyricY + 6;
+        const hitRect = el('rect', { x: x0, y: hitTop, width: barWidth, height: hitBot - hitTop, rx: '5', class: 'measure-hit', 'data-bar': m.bar });
+        hitRect.addEventListener('click', () => jumpToBar(m.bar));
+        svg.appendChild(hitRect);
+
+        // Bar number (show sequential bar & EOP ref cleanly)
+        svg.appendChild(el('text', {
+          x: x0 + 4, y: showStaff ? trebleTop - 26 : jpTop - 8,
+          'font-size': '10', 'font-weight': '600', fill: '#8c8273', 'font-family': 'system-ui, sans-serif'
+        }, `${m.bar}`));
+
+        // Detect time signature change (2/4 <-> 4/4, ignoring 1-beat anacrusis)
+        let innerX0 = x0;
+        let innerW = barWidth;
+        if (m.beats !== 1 && m.beats !== prevTimeSigBeats) {
+          if (showStaff) drawTimeSig(svg, m.beats, 4, x0 + 11, trebleTop, bassTop);
+          if (showJianpu) {
+            svg.appendChild(el('text', { x: x0 + 10, y: jpRhY - 4, 'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '800', fill: '#b45309' }, `${m.beats}/4`));
+          }
+          innerX0 += 18;
+          innerW = Math.max(30, barWidth - 18);
+          prevTimeSigBeats = m.beats;
+        }
+
+        // Modulation marker at first Eb measure (EOP 39)
+        if (m.eop === 39) {
+          if (showStaff) {
+            svg.appendChild(el('line', { x1: x0 - 4, y1: trebleTop, x2: x0 - 4, y2: staffBottom, stroke: '#b45309', 'stroke-width': '1.3' }));
+            svg.appendChild(el('line', { x1: x0,     y1: trebleTop, x2: x0,     y2: staffBottom, stroke: '#b45309', 'stroke-width': '2.3' }));
+          }
+          svg.appendChild(el('text', {
+            x: x0 + 50, y: chordY, 'font-size': '11.5', 'font-weight': '800', fill: '#b45309', 'font-family': 'system-ui, sans-serif'
+          }, '↑ 转调 1=♭E（升半音）'));
+        }
+
+        const padL = 18;
+        const usableW = Math.max(20, innerW - 30);
+        m.chords.forEach(ch => {
+          const cx = innerX0 + padL + (ch.beat / m.beats) * usableW;
+          svg.appendChild(el('text', {
+            x: cx, y: chordY, 'font-size': '12', 'font-weight': '700',
+            'font-family': '"Segoe UI", system-ui, sans-serif',
+            fill: ch.text.includes('♭E') || ch.text.includes('2/4') ? '#b45309' : '#1e3a5f'
+          }, ch.text));
+        });
+
+        if (showStaff) {
+          renderStaffTrack(svg, m.rh, m.key, m.beats, true,  trebleTop, innerX0, innerW, 'hand-rh-el', m.use8va);
+          renderStaffTrack(svg, m.lh, m.key, m.beats, false, bassTop,   innerX0, innerW, 'hand-lh-el', false);
+          if (!showJianpu) {
+            m.rh.forEach(ev => {
+              if (ev.lyric) {
+                const lx = innerX0 + padL + (ev.beat / m.beats) * usableW;
+                svg.appendChild(el('text', { x: lx, y: jpLyricY, 'text-anchor': 'middle', 'font-size': '12.5', 'font-weight': '600', fill: '#2c2620' }, ev.lyric));
+              }
+            });
+          }
+        }
+
+        if (showJianpu) {
+          renderJianpuTrack(svg, m.rh, m.key, m.beats, jpRhY, innerX0, innerW, 'hand-rh-el', true, jpLyricY);
+          renderJianpuTrack(svg, m.lh, m.key, m.beats, jpLhY, innerX0, innerW, 'hand-lh-el', false, 0);
+        }
+
+        const isFinalBar = m.bar === SCORE.measures.length;
+        if (showStaff) {
+          if (isFinalBar) {
+            svg.appendChild(el('line', { x1: x1 - 5, y1: trebleTop, x2: x1 - 5, y2: staffBottom, stroke: '#1e1c1a', 'stroke-width': '1.2' }));
+            svg.appendChild(el('line', { x1: x1,     y1: trebleTop, x2: x1,     y2: staffBottom, stroke: '#1e1c1a', 'stroke-width': '3.5' }));
+          } else {
+            svg.appendChild(el('line', { x1: x1, y1: trebleTop, x2: x1, y2: staffBottom, stroke: '#57534e', 'stroke-width': '1.1' }));
+          }
+        }
+        if (showJianpu) {
+          if (isFinalBar) {
+            svg.appendChild(el('line', { x1: x1 - 5, y1: jpRhY - 17, x2: x1 - 5, y2: jpLhY + 10, stroke: '#1e1c1a', 'stroke-width': '1.2' }));
+            svg.appendChild(el('line', { x1: x1,     y1: jpRhY - 17, x2: x1,     y2: jpLhY + 10, stroke: '#1e1c1a', 'stroke-width': '3.5' }));
+          } else {
+            svg.appendChild(el('line', { x1: x1, y1: jpRhY - 17, x2: x1, y2: jpLhY + 10, stroke: '#a8a29e', 'stroke-width': '1.0' }));
+          }
+          if (mi === 0) {
+            svg.appendChild(el('line', { x1: x0, y1: jpRhY - 17, x2: x0, y2: jpLhY + 10, stroke: '#a8a29e', 'stroke-width': '1.0' }));
+          }
+        }
+
+        const playhead = el('line', { x1: innerX0 + padL, y1: hitTop, x2: innerX0 + padL, y2: hitBot, class: 'playhead-line' });
+        svg.appendChild(playhead);
+
+        measureGeometry.set(m.bar, {
+          svg, playhead, hitRect, x0: innerX0, barWidth: innerW, padL, usableW, beats: m.beats, systemEl: block
+        });
+      });
+
+      block.appendChild(svg);
+      container.appendChild(block);
+    });
+
+    highlightCurrentMeasure(currentBar());
+  }
+
+  /* =========================================================================
+   * 5. WEB AUDIO GRAND PIANO SYNTHESIZER (SEPARATE RH / LH BUSES)
+   * ========================================================================= */
+  let audioCtx = null;
+  let rhGain = null;
+  let lhGain = null;
+  let metroGain = null;
+  let activeOscillators = [];
+
+  const audioState = { handMode: 'both', rhVol: 1.0, lhVol: 0.88, metroOn: false };
+
+  function createConcertReverb(ctx) {
+    const sr = ctx.sampleRate;
+    const len = Math.floor(sr * 1.9);
+    const buf = ctx.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) {
+        const t = i / len;
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 3.1) * (i < 400 ? i / 400 : 1) * 0.42;
+      }
+    }
+    const conv = ctx.createConvolver();
+    conv.buffer = buf;
+    return conv;
+  }
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioCtx();
+      const comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.value = -14; comp.knee.value = 18; comp.ratio.value = 3.6;
+      comp.attack.value = 0.005; comp.release.value = 0.2;
+
+      const dry = audioCtx.createGain(); dry.gain.value = 0.82;
+      const wet = audioCtx.createGain(); wet.gain.value = 0.28;
+      const reverb = createConcertReverb(audioCtx);
+
+      rhGain = audioCtx.createGain();
+      lhGain = audioCtx.createGain();
+      metroGain = audioCtx.createGain(); metroGain.gain.value = 0.35;
+
+      rhGain.connect(comp); lhGain.connect(comp);
+      comp.connect(dry); comp.connect(reverb); reverb.connect(wet);
+      dry.connect(audioCtx.destination); wet.connect(audioCtx.destination);
+      metroGain.connect(audioCtx.destination);
+      applyHandGains(true);
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function applyHandGains(immediate = false) {
+    if (!audioCtx || !rhGain || !lhGain) return;
+    const rhTarget = (audioState.handMode === 'lh') ? 0 : audioState.rhVol;
+    const lhTarget = (audioState.handMode === 'rh') ? 0 : audioState.lhVol;
+    const now = audioCtx.currentTime;
+    if (immediate) {
+      rhGain.gain.setValueAtTime(rhTarget, now);
+      lhGain.gain.setValueAtTime(lhTarget, now);
+    } else {
+      rhGain.gain.setTargetAtTime(rhTarget, now, 0.025);
+      lhGain.gain.setTargetAtTime(lhTarget, now, 0.025);
+    }
+  }
+
+  function playPianoNote(midi, startTime, durSec, velocity, hand) {
+    ensureAudio();
+    const bus = hand === 'lh' ? lhGain : rhGain;
+    const freq = midiToFreq(midi);
+
+    // Gently tame extreme upper-register octaves (> C6) so they shimmer cleanly
+    const highSoftener = midi > 84 ? Math.max(0.55, 1 - (midi - 84) * 0.038) : 1.0;
+    const sustainTail = hand === 'lh' ? Math.min(1.45, Math.max(0.65, durSec * 1.4)) : Math.min(1.15, Math.max(0.42, durSec * 0.8));
+    const totalDur = durSec + sustainTail;
+    const stopTime = startTime + totalDur + 0.05;
+
+    const noteOut = audioCtx.createGain();
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    const brightPeak = Math.min(11000, freq * (3.5 + velocity * 5.8));
+    const mellowEnd  = Math.max(380, freq * 2.0);
+    filter.frequency.setValueAtTime(brightPeak, startTime);
+    filter.frequency.exponentialRampToValueAtTime(mellowEnd, startTime + Math.min(1.5, totalDur));
+    filter.Q.value = 0.65;
+
+    let destNode = bus;
+    if (audioCtx.createStereoPanner) {
+      const panner = audioCtx.createStereoPanner();
+      panner.pan.value = Math.max(-0.42, Math.min(0.42, (midi - 60) / 36));
+      panner.connect(bus);
+      destNode = panner;
+    }
+
+    filter.connect(noteOut);
+    noteOut.connect(destNode);
+
+    const peakGain = (hand === 'lh' ? 0.155 : 0.195) * Math.max(0.25, velocity) * highSoftener;
+    noteOut.gain.setValueAtTime(0.0001, startTime);
+    noteOut.gain.linearRampToValueAtTime(peakGain, startTime + 0.009);
+    noteOut.gain.exponentialRampToValueAtTime(peakGain * 0.46, startTime + Math.min(0.35, durSec + 0.14));
+    noteOut.gain.exponentialRampToValueAtTime(0.0001, stopTime);
+
+    const partials = [
+      { mult: 1.0,    detune: -1.0, amp: 0.56, type: 'triangle' },
+      { mult: 1.0,    detune:  1.0, amp: 0.42, type: 'sine' },
+      { mult: 2.0004, detune:  0.4, amp: 0.26, type: 'sine' },
+      { mult: 3.0012, detune: -0.4, amp: 0.10, type: 'sine' },
+      { mult: 4.0025, detune:  0.0, amp: 0.045, type: 'sine' }
+    ];
+
+    partials.forEach(p => {
+      if (freq * p.mult > 13500) return;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = p.type;
+      osc.frequency.setValueAtTime(freq * p.mult, startTime);
+      osc.detune.setValueAtTime(p.detune, startTime);
+      g.gain.setValueAtTime(p.amp, startTime);
+      if (p.mult > 1.5) {
+        g.gain.exponentialRampToValueAtTime(0.0008, startTime + Math.min(totalDur, 0.85 / p.mult + durSec * 0.4));
+      }
+      osc.connect(g);
+      g.connect(filter);
+      osc.start(startTime);
+      osc.stop(stopTime);
+      activeOscillators.push({ osc, noteOut, stopTime });
+    });
+
+    // Subtle felt hammer transient
+    const noiseLen = Math.floor(audioCtx.sampleRate * 0.015);
+    const noiseBuf = audioCtx.createBuffer(1, noiseLen, audioCtx.sampleRate);
+    const nd = noiseBuf.getChannelData(0);
+    for (let i = 0; i < noiseLen; i++) nd[i] = (Math.random() * 2 - 1) * (1 - i / noiseLen);
+    const noiseSrc = audioCtx.createBufferSource();
+    noiseSrc.buffer = noiseBuf;
+    const hFilter = audioCtx.createBiquadFilter();
+    hFilter.type = 'bandpass';
+    hFilter.frequency.value = Math.min(3400, freq * 2.2 + 380);
+    const hGain = audioCtx.createGain();
+    hGain.gain.value = peakGain * 0.12;
+    noiseSrc.connect(hFilter); hFilter.connect(hGain); hGain.connect(destNode);
+    noiseSrc.start(startTime);
+  }
+
+  function playMetronomeClick(time, isDownbeat) {
+    if (!audioState.metroOn || !audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(isDownbeat ? 1150 : 820, time);
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.linearRampToValueAtTime(isDownbeat ? 0.34 : 0.19, time + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
+    osc.connect(g); g.connect(metroGain);
+    osc.start(time); osc.stop(time + 0.055);
+  }
+
+  function killAllSound() {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    activeOscillators.forEach(({ osc, noteOut }) => {
+      try {
+        noteOut.gain.cancelScheduledValues(now);
+        noteOut.gain.setTargetAtTime(0.0001, now, 0.015);
+        osc.stop(now + 0.07);
+      } catch (_) {}
+    });
+    activeOscillators = [];
+  }
+
+  /* =========================================================================
+   * 6. VARIABLE-METER LOOKAHEAD PLAYBACK ENGINE
+   * ========================================================================= */
+  let isPlaying = false;
+  let bpm = 59;
+  let playheadBeat = 0;
+  let anchorAudioTime = 0;
+  let anchorBeat = 0;
+  let nextSchedBeat = 0;
+  let schedTimer = null;
+  let rafId = null;
+  let loopSection = false;
+  let autoScroll = true;
+  let lastHighlightedBar = -1;
+
+  const ALL_EVENTS = [];
+  const DOWNBEATS = new Set();
+  SCORE.measures.forEach(m => {
+    DOWNBEATS.add(Math.round(m.barStartBeat));
+    m.rh.forEach(ev => { if (!ev.isRest && !ev.skipAudio) ALL_EVENTS.push(ev); });
+    m.lh.forEach(ev => { if (!ev.isRest && !ev.skipAudio) ALL_EVENTS.push(ev); });
+  });
+  ALL_EVENTS.sort((a, b) => a.absBeat - b.absBeat);
+
+  function getMeasureAtBeat(beat) {
+    for (let i = SCORE.measures.length - 1; i >= 0; i--) {
+      if (beat >= SCORE.measures[i].barStartBeat - 0.0001) return SCORE.measures[i];
+    }
+    return SCORE.measures[0];
+  }
+
+  function getSectionForBar(bar) {
+    return SECTIONS.find(s => bar >= s.startBar && bar <= s.endBar) || SECTIONS[0];
+  }
+
+  function currentBar() { return getMeasureAtBeat(playheadBeat).bar; }
+  function secondsPerBeat() { return 60 / bpm; }
+
+  function getBeatNow() {
+    if (!isPlaying || !audioCtx) return playheadBeat;
+    return anchorBeat + Math.max(0, audioCtx.currentTime - anchorAudioTime) / secondsPerBeat();
+  }
+
+  function schedulerTick() {
+    if (!isPlaying || !audioCtx) return;
+    const lookaheadSec = 0.14;
+    const spb = secondsPerBeat();
+    const nowBeat = getBeatNow();
+    const horizonBeat = nowBeat + lookaheadSec / spb;
+
+    const activeSec = getSectionForBar(getMeasureAtBeat(anchorBeat).bar);
+    const loopStartBeat = loopSection ? SCORE.measures[activeSec.startBar - 1].barStartBeat : 0;
+    const loopEndBeat   = loopSection ? SCORE.measures[activeSec.endBar - 1].barEndBeat : SCORE.totalBeats;
+
+    // Metronome on integer beats
+    const firstIntBeat = Math.ceil(nextSchedBeat - 0.0001);
+    const lastIntBeat  = Math.floor(Math.min(horizonBeat, loopEndBeat) - 0.0001);
+    for (let b = firstIntBeat; b <= lastIntBeat; b++) {
+      const t = anchorAudioTime + (b - anchorBeat) * spb;
+      if (t >= audioCtx.currentTime - 0.02) {
+        playMetronomeClick(Math.max(audioCtx.currentTime, t), DOWNBEATS.has(b));
+      }
+    }
+
+    const upper = Math.min(horizonBeat, loopEndBeat);
+    for (let i = 0; i < ALL_EVENTS.length; i++) {
+      const ev = ALL_EVENTS[i];
+      if (ev.absBeat >= nextSchedBeat - 0.0001 && ev.absBeat < upper - 0.0001) {
+        const t = anchorAudioTime + (ev.absBeat - anchorBeat) * spb;
+        const durSec = ev.playDur * spb;
+        const startT = Math.max(audioCtx.currentTime + 0.002, t);
+        const rollStep = ev.arp ? 0.036 : (ev.pitches.length >= 3 ? 0.009 : 0);
+        ev.pitches.forEach((p, pi) => {
+          const velBoost = (ev.hand === 'rh' && pi === ev.pitches.length - 1) ? 1.05 : 0.86;
+          playPianoNote(p.midi, startT + pi * rollStep, durSec, ev.vel * velBoost, ev.hand);
+        });
+      }
+    }
+
+    const ct = audioCtx.currentTime;
+    if (activeOscillators.length > 140) {
+      activeOscillators = activeOscillators.filter(o => o.stopTime > ct);
+    }
+
+    nextSchedBeat = upper;
+
+    if (nowBeat >= loopEndBeat) {
+      if (loopSection) {
+        anchorBeat = loopStartBeat;
+        anchorAudioTime = audioCtx.currentTime + 0.03;
+        nextSchedBeat = loopStartBeat;
+        playheadBeat = loopStartBeat;
+      } else if (nowBeat >= SCORE.totalBeats + 1.8) {
+        stopPlayback();
+      }
+    }
+  }
+
+  function visualLoop() {
+    if (!isPlaying) return;
+    playheadBeat = Math.min(SCORE.totalBeats, getBeatNow());
+    updatePlaybackUI(playheadBeat);
+    rafId = requestAnimationFrame(visualLoop);
+  }
+
+  function startPlayback() {
+    ensureAudio();
+    if (playheadBeat >= SCORE.totalBeats - 0.05) playheadBeat = 0;
+    isPlaying = true;
+    anchorBeat = playheadBeat;
+    anchorAudioTime = audioCtx.currentTime + 0.04;
+    nextSchedBeat = playheadBeat;
+    updatePlayButton();
+    if (schedTimer) clearInterval(schedTimer);
+    schedTimer = setInterval(schedulerTick, 25);
+    schedulerTick();
+    rafId = requestAnimationFrame(visualLoop);
+  }
+
+  function pausePlayback() {
+    if (!isPlaying) return;
+    playheadBeat = Math.min(SCORE.totalBeats, getBeatNow());
+    isPlaying = false;
+    if (schedTimer) { clearInterval(schedTimer); schedTimer = null; }
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    killAllSound();
+    clearActiveVisualNotes();
+    updatePlayButton();
+    updatePlaybackUI(playheadBeat);
+  }
+
+  function stopPlayback() {
+    isPlaying = false;
+    if (schedTimer) { clearInterval(schedTimer); schedTimer = null; }
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    killAllSound();
+    playheadBeat = 0;
+    clearActiveVisualNotes();
+    hideAllPlayheads();
+    updatePlayButton();
+    updatePlaybackUI(0);
+    highlightCurrentMeasure(1);
+  }
+
+  function seekToBeat(targetBeat, autoStart = false) {
+    const clamped = Math.max(0, Math.min(SCORE.totalBeats - 0.01, targetBeat));
+    const wasPlaying = isPlaying;
+    if (wasPlaying) {
+      if (schedTimer) { clearInterval(schedTimer); schedTimer = null; }
+      killAllSound();
+    }
+    playheadBeat = clamped;
+    updatePlaybackUI(playheadBeat);
+    highlightCurrentMeasure(currentBar());
+    if (wasPlaying || autoStart) {
+      ensureAudio();
+      isPlaying = true;
+      anchorBeat = playheadBeat;
+      anchorAudioTime = audioCtx.currentTime + 0.04;
+      nextSchedBeat = playheadBeat;
+      updatePlayButton();
+      schedTimer = setInterval(schedulerTick, 25);
+      schedulerTick();
+      if (!rafId) rafId = requestAnimationFrame(visualLoop);
+    }
+  }
+
+  function jumpToBar(bar) {
+    const m = SCORE.measures[bar - 1];
+    if (m) seekToBeat(m.barStartBeat, isPlaying);
+  }
+
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  function updatePlayButton() {
+    const btn = document.getElementById('btnPlay');
+    const icon = document.getElementById('playIcon');
+    const lbl = document.getElementById('playLabel');
+    if (isPlaying) { btn.classList.add('playing'); icon.textContent = '❚❚'; lbl.textContent = '暂停'; }
+    else { btn.classList.remove('playing'); icon.textContent = '▶'; lbl.textContent = playheadBeat > 0.05 ? '继续播放' : '播放'; }
+  }
+
+  function hideAllPlayheads() { measureGeometry.forEach(g => g.playhead.classList.remove('visible')); }
+
+  function highlightCurrentMeasure(bar) {
+    if (lastHighlightedBar === bar) return;
+    if (measureGeometry.has(lastHighlightedBar)) {
+      const prev = measureGeometry.get(lastHighlightedBar);
+      prev.hitRect.classList.remove('active');
+      prev.playhead.classList.remove('visible');
+    }
+    if (measureGeometry.has(bar)) {
+      const cur = measureGeometry.get(bar);
+      cur.hitRect.classList.add('active');
+      if (autoScroll && isPlaying) {
+        const rect = cur.systemEl.getBoundingClientRect();
+        const topSafe = 175;
+        const botSafe = window.innerHeight - (document.getElementById('pianoDock').classList.contains('collapsed') ? 55 : 185);
+        if (rect.top < topSafe || rect.bottom > botSafe) {
+          cur.systemEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+    lastHighlightedBar = bar;
+    const sec = getSectionForBar(bar);
+    document.querySelectorAll('.sec-pill').forEach(p => p.classList.toggle('active', p.dataset.secId === sec.id));
+  }
+
+  let prevSoundingIds = new Set();
+  function clearActiveVisualNotes() {
+    prevSoundingIds.forEach(id => {
+      document.querySelectorAll(`[data-note-ev="${id}"]`).forEach(n => n.classList.remove('sounding-rh', 'sounding-lh'));
+      document.querySelectorAll(`[data-jp-note="${id}"]`).forEach(n => n.classList.remove('sounding-rh', 'sounding-lh'));
+    });
+    prevSoundingIds.clear();
+    clearPianoKeys();
+  }
+
+  function updatePlaybackUI(beat) {
+    const m = getMeasureAtBeat(beat);
+    const bar = m.bar;
+    const beatInBar = beat - m.barStartBeat;
+    const sec = getSectionForBar(bar);
+
+    highlightCurrentMeasure(bar);
+
+    const geom = measureGeometry.get(bar);
+    if (geom) {
+      const px = geom.x0 + geom.padL + (Math.min(geom.beats, Math.max(0, beatInBar)) / geom.beats) * geom.usableW;
+      geom.playhead.setAttribute('x1', px);
+      geom.playhead.setAttribute('x2', px);
+      geom.playhead.classList.toggle('visible', isPlaying || beat > 0);
+    }
+
+    const pct = Math.min(100, (beat / SCORE.totalBeats) * 100);
+    document.getElementById('progressFill').style.width = pct.toFixed(2) + '%';
+    document.getElementById('barStatus').textContent = `第 ${bar} / ${SCORE.measures.length} 小节`;
+    document.getElementById('secStatus').textContent = sec.name;
+
+    const keyBadge = document.getElementById('keyBadge');
+    keyBadge.textContent = KEYS[m.key].label;
+    keyBadge.classList.toggle('mod', m.key === 'Eb');
+
+    const spb = secondsPerBeat();
+    document.getElementById('timeReadout').textContent = `${formatTime(beat * spb)} / ${formatTime(SCORE.totalBeats * spb)}`;
+
+    if (!isPlaying) return;
+    const newSounding = new Set();
+    const rhMidis = new Set();
+    const lhMidis = new Set();
+
+    const checkTrack = (track, hand) => {
+      if ((hand === 'rh' && audioState.handMode === 'lh') || (hand === 'lh' && audioState.handMode === 'rh')) return;
+      for (const ev of track) {
+        if (!ev.isRest && beat >= ev.absBeat - 0.02 && beat < ev.absBeat + ev.dur - 0.02) {
+          newSounding.add(ev.id);
+          ev.pitches.forEach(p => (hand === 'rh' ? rhMidis : lhMidis).add(p.midi));
+        }
+      }
+    };
+    checkTrack(m.rh, 'rh');
+    checkTrack(m.lh, 'lh');
+
+    prevSoundingIds.forEach(id => {
+      if (!newSounding.has(id)) {
+        document.querySelectorAll(`[data-note-ev="${id}"]`).forEach(n => n.classList.remove('sounding-rh', 'sounding-lh'));
+        document.querySelectorAll(`[data-jp-note="${id}"]`).forEach(n => n.classList.remove('sounding-rh', 'sounding-lh'));
+      }
+    });
+    newSounding.forEach(id => {
+      if (!prevSoundingIds.has(id)) {
+        const cls = id.includes('_rh_') ? 'sounding-rh' : 'sounding-lh';
+        document.querySelectorAll(`[data-note-ev="${id}"]`).forEach(n => n.classList.add(cls));
+        document.querySelectorAll(`[data-jp-note="${id}"]`).forEach(n => n.classList.add(cls));
+      }
+    });
+    prevSoundingIds = newSounding;
+    updatePianoKeys(rhMidis, lhMidis);
+  }
+
+  /* =========================================================================
+   * 7. LIVE INTERACTIVE 61-KEY PIANO KEYBOARD (C2 = 36 .. C7 = 96)
+   * ========================================================================= */
+  const PIANO_START = 36;
+  const PIANO_END   = 96;
+  const BLACK_SEMIS = new Set([1, 3, 6, 8, 10]);
+  const keyElems = new Map();
+
+  function buildPianoKeyboard() {
+    const wrap = document.getElementById('pianoKeys');
+    wrap.innerHTML = '';
+    keyElems.clear();
+
+    const whites = [];
+    for (let m = PIANO_START; m <= PIANO_END; m++) if (!BLACK_SEMIS.has(m % 12)) whites.push(m);
+    const wCount = whites.length;
+
+    whites.forEach(m => {
+      const key = document.createElement('div');
+      key.className = 'white-key';
+      key.dataset.midi = m;
+      if (m % 12 === 0 || m === 62) key.textContent = midiToDisplayName(m);
+      key.addEventListener('mousedown', () => {
+        const hand = m >= 60 ? 'rh' : 'lh';
+        playPianoNote(m, (ensureAudio(), audioCtx.currentTime), 0.7, 0.8, hand);
+        key.classList.add(hand === 'rh' ? 'active-rh' : 'active-lh');
+        setTimeout(() => key.classList.remove('active-rh', 'active-lh'), 360);
+      });
+      wrap.appendChild(key);
+      keyElems.set(m, key);
+    });
+
+    let wIdx = 0;
+    for (let m = PIANO_START; m <= PIANO_END; m++) {
+      if (!BLACK_SEMIS.has(m % 12)) {
+        wIdx++;
+      } else {
+        const key = document.createElement('div');
+        key.className = 'black-key';
+        key.dataset.midi = m;
+        const pctWidth = (100 / wCount) * 0.62;
+        key.style.width = pctWidth + '%';
+        key.style.left  = ((wIdx / wCount) * 100 - pctWidth / 2) + '%';
+        key.addEventListener('mousedown', (e) => {
+          e.stopPropagation();
+          const hand = m >= 60 ? 'rh' : 'lh';
+          playPianoNote(m, (ensureAudio(), audioCtx.currentTime), 0.7, 0.8, hand);
+          key.classList.add(hand === 'rh' ? 'active-rh' : 'active-lh');
+          setTimeout(() => key.classList.remove('active-rh', 'active-lh'), 360);
+        });
+        wrap.appendChild(key);
+        keyElems.set(m, key);
+      }
+    }
+  }
+
+  function clearPianoKeys() {
+    keyElems.forEach(el => el.classList.remove('active-rh', 'active-lh', 'active-both'));
+    document.getElementById('liveNoteText').textContent = '';
+  }
+
+  function updatePianoKeys(rhMidis, lhMidis) {
+    const names = [];
+    keyElems.forEach((el, midi) => {
+      const r = rhMidis.has(midi), l = lhMidis.has(midi);
+      el.classList.toggle('active-both', r && l);
+      el.classList.toggle('active-rh', r && !l);
+      el.classList.toggle('active-lh', l && !r);
+      if (r || l) names.push(midiToDisplayName(midi));
+    });
+    document.getElementById('liveNoteText').textContent = names.length ? `正在演奏: ${names.join(' ')}` : '';
+  }
+
+  /* =========================================================================
+   * 8. WIRE UP UI CONTROLS
+   * ========================================================================= */
+  function buildSectionPills() {
+    const bar = document.getElementById('sectionsBar');
+    bar.innerHTML = '';
+    SECTIONS.forEach((sec, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'sec-pill' + (sec.modulation ? ' mod-sec' : '') + (idx === 0 ? ' active' : '');
+      btn.dataset.secId = sec.id;
+      btn.textContent = `${sec.name.split(' ')[0]} (${sec.startBar})`;
+      btn.title = `${sec.name}: 第 ${sec.startBar}–${sec.endBar} 小节`;
+      btn.addEventListener('click', () => {
+        jumpToBar(sec.startBar);
+        const anchor = document.getElementById('sec-anchor-' + sec.id);
+        if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      bar.appendChild(btn);
+    });
+  }
+
+  function initControls() {
+    document.getElementById('btnPlay').addEventListener('click', () => isPlaying ? pausePlayback() : startPlayback());
+    document.getElementById('btnStop').addEventListener('click', stopPlayback);
+
+    document.querySelectorAll('[data-hand]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.hand;
+        audioState.handMode = mode;
+        document.querySelectorAll('[data-hand]').forEach(b => b.classList.toggle('active', b === btn));
+        document.body.classList.remove('hand-both', 'hand-rh', 'hand-lh');
+        document.body.classList.add('hand-' + mode);
+        applyHandGains(false);
+        if (isPlaying) updatePlaybackUI(getBeatNow());
+      });
+    });
+
+    const volRH = document.getElementById('volRH');
+    const volLH = document.getElementById('volLH');
+    volRH.addEventListener('input', () => {
+      audioState.rhVol = Number(volRH.value) / 100;
+      document.getElementById('volRHVal').textContent = volRH.value + '%';
+      applyHandGains(false);
+    });
+    volLH.addEventListener('input', () => {
+      audioState.lhVol = Number(volLH.value) / 100;
+      document.getElementById('volLHVal').textContent = volLH.value + '%';
+      applyHandGains(false);
+    });
+
+    document.querySelectorAll('[data-view]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentView = btn.dataset.view;
+        document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b === btn));
+        lastHighlightedBar = -1;
+        renderFullScore();
+        updatePlaybackUI(playheadBeat);
+      });
+    });
+
+    const bpmSlider = document.getElementById('bpmSlider');
+    const setBpm = (newBpm) => {
+      if (isPlaying && audioCtx) {
+        anchorBeat = getBeatNow();
+        anchorAudioTime = audioCtx.currentTime;
+        nextSchedBeat = Math.max(nextSchedBeat, anchorBeat);
+      }
+      bpm = newBpm;
+      bpmSlider.value = String(newBpm);
+      document.getElementById('bpmVal').textContent = String(newBpm);
+      updatePlaybackUI(playheadBeat);
+    };
+    bpmSlider.addEventListener('input', () => setBpm(Number(bpmSlider.value)));
+    document.getElementById('btnBpmReset').addEventListener('click', () => setBpm(59));
+
+    document.getElementById('btnLoopSec').addEventListener('click', (e) => {
+      loopSection = !loopSection;
+      e.currentTarget.classList.toggle('active', loopSection);
+    });
+    document.getElementById('btnMetro').addEventListener('click', (e) => {
+      audioState.metroOn = !audioState.metroOn;
+      e.currentTarget.classList.toggle('active', audioState.metroOn);
+    });
+    document.getElementById('btnAutoScroll').addEventListener('click', (e) => {
+      autoScroll = !autoScroll;
+      e.currentTarget.classList.toggle('active', autoScroll);
+    });
+    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+    const track = document.getElementById('progressTrack');
+    track.addEventListener('click', (e) => {
+      const rect = track.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const m = getMeasureAtBeat(ratio * SCORE.totalBeats);
+      seekToBeat(m.barStartBeat, isPlaying);
+    });
+
+    const dock = document.getElementById('pianoDock');
+    const btnDock = document.getElementById('btnToggleDock');
+    btnDock.addEventListener('click', () => {
+      const collapsed = dock.classList.toggle('collapsed');
+      btnDock.textContent = collapsed ? '展开键盘 ▴' : '收起键盘 ▾';
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.code === 'Space') { e.preventDefault(); isPlaying ? pausePlayback() : startPlayback(); }
+      else if (e.code === 'Escape') { stopPlayback(); }
+    });
+  }
+
+  buildSectionPills();
+  buildPianoKeyboard();
+  renderFullScore();
+  initControls();
+  updatePlaybackUI(0);
+})();
+</script>
+</body>
+</html>
