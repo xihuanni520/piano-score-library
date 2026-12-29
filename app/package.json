@@ -1,0 +1,19 @@
+{
+  "name": "piano-score-library-app",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Cross-platform Desktop (Windows/macOS via Tauri v2) & Android (Capacitor 6) packaging for Piano Score Library",
+  "scripts": {
+    "prepare-web": "node scripts/prepare-web.mjs",
+    "tauri": "tauri",
+    "cap": "cap"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.5",
+    "@capacitor/cli": "^6.2.0"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/android": "^6.2.0"
+  }
+}

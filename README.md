@@ -2,7 +2,9 @@
 
 一个纯静态、零外部依赖、支持离线与在线打开的交互式钢琴曲谱库与练琴工具，内置 **800 首** 真实人类演奏 / 公开钢琴谱精确转录曲目。
 
-🌐 **在线打开弹奏（GitHub Pages）**：https://xihuanni520.github.io/piano-score-library/
+🌐 **在线打开弹奏（GitHub Pages / 支持 PWA 添加到主屏幕）**：https://xihuanni520.github.io/piano-score-library/
+
+📦 **客户端安装包下载（Windows / macOS / Android，内置 800 首离线谱）**：https://github.com/xihuanni520/piano-score-library/releases/latest
 
 ## ✨ 核心特性
 

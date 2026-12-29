@@ -1,0 +1,18 @@
+[package]
+name = "piano-score-library"
+version = "2.1.0"
+description = "Interactive 800-song offline piano score library with 3D translucent hands, 3D sustain pedal, and printable fingering scores"
+authors = ["xihuanni520"]
+edition = "2021"
+
+[lib]
+name = "piano_score_library_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

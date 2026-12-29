@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Default desktop window capability for Piano Score Library",
+  "windows": ["main"],
+  "permissions": [
+    "core:default"
+  ]
+}

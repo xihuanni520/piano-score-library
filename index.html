@@ -2,7 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>我的钢琴谱库 — 五线谱 · 双手简谱 · 十指可视化指导</title>
 <style>
   :root {
@@ -1207,7 +1213,27 @@
     .sheet-page { margin: 10px 6px; padding: 16px 10px 26px; }
     .score-title { font-size: 26px; }
     .home-hero { padding: 20px 16px; }
+    .toolbar { padding: 8px 10px; gap: 6px; }
+    .piano-dock-header { padding: 6px 10px; gap: 6px; }
+    .piano-stage { padding: 4px 6px 8px; }
   }
+  /* Mobile / Tablet Landscape & Touch Optimization (Android / iPad) */
+  .piano-keys {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  @media (max-height: 540px) and (pointer: coarse) {
+    .toolbar { padding: 5px 10px; gap: 5px; }
+    .sections-bar { display: none; }
+    .piano-dock-header { padding: 4px 10px; font-size: 11px; }
+    .piano-keys { height: 78px; }
+    .piano-dock.hand-anim-mode .piano-keys { height: 108px; }
+    .piano-dock.hand-anim-mode .piano-stage { padding-bottom: 24px; }
+    .hand-tech-strip { padding: 3px 10px; font-size: 11px; }
+  }
+  .piano-dock { padding-bottom: env(safe-area-inset-bottom, 0px); }
   @media print {
     body { background: #fff; padding-bottom: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .toolbar-wrap, .piano-dock, .legend-bar, #homeView, .modal-backdrop { display: none !important; }
@@ -4265,7 +4291,10 @@
       const badge = document.createElement('span');
       badge.className = 'key-finger';
       key.appendChild(badge);
-      key.addEventListener('mousedown', () => previewClickKey(m));
+      key.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') e.preventDefault();
+        previewClickKey(m);
+      });
       wrap.appendChild(key);
       keyElems.set(m, { el: key, badge });
     });
@@ -4289,7 +4318,11 @@
         const badge = document.createElement('span');
         badge.className = 'key-finger';
         key.appendChild(badge);
-        key.addEventListener('mousedown', (e) => { e.stopPropagation(); previewClickKey(m); });
+        key.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          if (e.pointerType === 'touch') e.preventDefault();
+          previewClickKey(m);
+        });
         wrap.appendChild(key);
         keyElems.set(m, { el: key, badge });
       }
@@ -4835,11 +4868,37 @@
       document.body.classList.toggle('print-mono-fingers', fOn && mOn);
       printModal.classList.add('hidden');
       setTimeout(() => {
-        window.print();
-        // Fallback restore if browser does not fire afterprint (e.g. certain headless/webview environments)
-        setTimeout(() => { if (printPrevState) restoreAfterPrint(); }, 800);
+        if (window.AndroidPrint && typeof window.AndroidPrint.print === 'function') {
+          const docName = CURRENT_SONG ? `钢琴谱-${CURRENT_SONG.title}` : document.title;
+          window.AndroidPrint.print(docName);
+          setTimeout(() => { if (printPrevState) restoreAfterPrint(); }, 2000);
+        } else {
+          window.print();
+          // Fallback restore if browser does not fire afterprint (e.g. certain headless/webview environments)
+          setTimeout(() => { if (printPrevState) restoreAfterPrint(); }, 800);
+        }
       }, 60);
     });
+
+    // Native Android Back-button integration (closes open modals first, then returns to song library)
+    window.__handleNativeBack = function() {
+      const pm = document.getElementById('printModal');
+      if (pm && !pm.classList.contains('hidden')) { closePrintModal(false); return true; }
+      const im = document.getElementById('importModal');
+      if (im && !im.classList.contains('hidden')) { closeImportModal(); return true; }
+      const dm = document.getElementById('deleteModal');
+      if (dm && !dm.classList.contains('hidden')) { closeDeleteModal(); return true; }
+      if (!document.body.classList.contains('in-home')) {
+        document.getElementById('btnBackHome').click();
+        return true;
+      }
+      return false;
+    };
+
+    // PWA offline caching on web http/https only (skipped on file://, Tauri desktop, and Capacitor Android)
+    if ('serviceWorker' in navigator && !window.Capacitor && !window.__TAURI_INTERNALS__ && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
 
     const track = document.getElementById('progressTrack');
     track.addEventListener('click', (e) => {

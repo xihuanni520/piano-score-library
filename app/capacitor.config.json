@@ -1,0 +1,14 @@
+{
+  "appId": "io.github.xihuanni520.pianoscorelibrary",
+  "appName": "我的钢琴谱库",
+  "webDir": "web-dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#111827",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}
