@@ -708,8 +708,107 @@
   body.hand-both .hand-rh-el,
   body.hand-both .hand-lh-el { opacity: 1; transition: opacity 0.2s ease; }
 
-  .score-finger-num { display: none; }
+  .score-finger-num { display: none; paint-order: stroke fill; stroke: #ffffff; stroke-width: 2.6px; stroke-linejoin: round; }
   body.show-score-fingers .score-finger-num { display: block; }
+  body.print-mono-fingers .score-finger-num { fill: #111111 !important; }
+
+  .print-finger-legend {
+    display: none;
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: #4b463f;
+    text-align: center;
+  }
+
+  /* Print Options Modal */
+  .print-opt-summary {
+    font-size: 12.5px;
+    color: #57534e;
+    background: #faf7f2;
+    border: 1px solid #e7e0d4;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .print-opt-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 12px 14px;
+    border: 1.5px solid #d6cec0;
+    border-radius: 10px;
+    background: #fffdf9;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    margin-bottom: 10px;
+    user-select: none;
+  }
+  .print-opt-card:hover { border-color: #2563eb; background: #f8fbff; }
+  .print-opt-card.checked { border-color: #2563eb; background: #eff6ff; }
+  .print-opt-card input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    accent-color: #2563eb;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .print-opt-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1c1917;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .print-opt-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+  .print-opt-desc {
+    font-size: 12px;
+    color: #57534e;
+    margin-top: 3px;
+    line-height: 1.45;
+  }
+  .print-view-row {
+    margin: 12px 0 14px;
+  }
+  .print-view-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #44403c;
+    margin-bottom: 7px;
+  }
+  .print-view-pills {
+    display: flex;
+    gap: 6px;
+  }
+  .print-view-pill {
+    flex: 1;
+    padding: 7px 8px;
+    border: 1px solid #d6cec0;
+    border-radius: 8px;
+    background: #fff;
+    color: #44403c;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .print-view-pill.active {
+    background: #1e3a5f;
+    color: #fff;
+    border-color: #1e3a5f;
+  }
 
   .measure-hit { fill: transparent; cursor: pointer; transition: fill 0.14s ease; }
   .measure-hit:hover { fill: rgba(30, 58, 95, 0.045); }
@@ -1110,12 +1209,14 @@
     .home-hero { padding: 20px 16px; }
   }
   @media print {
-    body { background: #fff; padding-bottom: 0 !important; }
+    body { background: #fff; padding-bottom: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .toolbar-wrap, .piano-dock, .legend-bar, #homeView, .modal-backdrop { display: none !important; }
     .sheet-page { max-width: 100%; margin: 0; padding: 8px 12px; border: none; box-shadow: none; }
     .system-block { break-inside: avoid; page-break-inside: avoid; }
     .measure-hit.active { fill: transparent !important; stroke: none !important; }
     .playhead-line { display: none !important; }
+    body.show-score-fingers .score-finger-num { display: block !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body.show-score-fingers .print-finger-legend { display: block !important; }
   }
 </style>
 </head>
@@ -1259,6 +1360,7 @@
           <div><span class="meta-strong">制谱说明：</span><span id="metaArranger"></span></div>
         </div>
       </div>
+      <div class="print-finger-legend">指法标注说明：五线谱数字 1–5 / 简谱圈号 ①–⑤（1=大拇指 · 5=小拇指，蓝色=右手 · 红色=左手）</div>
     </header>
 
     <div class="legend-bar">
@@ -1522,6 +1624,50 @@
     <div class="modal-footer">
       <button id="btnCancelDelete" class="btn">取消</button>
       <button id="btnConfirmDelete" class="btn btn-stop" style="font-weight:700">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Print Score Options Modal ===== -->
+<div id="printModal" class="modal-backdrop hidden">
+  <div class="modal-card" style="max-width:460px">
+    <div class="modal-header">
+      <h3>🖨 打印 / 导出 PDF 设置</h3>
+      <button id="btnClosePrint" class="modal-close">✕</button>
+    </div>
+    <div id="printSummaryBar" class="print-opt-summary">
+      <span id="printSongInfo">正在加载曲谱信息...</span>
+      <span id="printFingerStateTag" class="print-opt-badge">含指法标注</span>
+    </div>
+
+    <label id="printFingersCard" class="print-opt-card checked" for="chkPrintFingers">
+      <input id="chkPrintFingers" type="checkbox" checked>
+      <div>
+        <div class="print-opt-title">谱面标注指法（1–5 指）<span class="print-opt-badge">推荐练琴</span></div>
+        <div class="print-opt-desc">在五线谱音符旁标注 1–5 指法数字，在双手简谱上下标注 ①–⑤ 圈号指法（避免与简谱音阶 1–7 混淆），打印/导出 PDF 清晰可见。</div>
+      </div>
+    </label>
+
+    <label id="printMonoCard" class="print-opt-card" for="chkPrintMonoFingers">
+      <input id="chkPrintMonoFingers" type="checkbox">
+      <div>
+        <div class="print-opt-title">黑白印刷高对比度模式</div>
+        <div class="print-opt-desc">将红/蓝指法标注统一转为深黑墨色，适合黑白激光打印机输出。</div>
+      </div>
+    </label>
+
+    <div class="print-view-row">
+      <div class="print-view-label">打印谱面视图</div>
+      <div id="printViewPills" class="print-view-pills">
+        <button type="button" class="print-view-pill active" data-print-view="both">五线谱 + 双手简谱</button>
+        <button type="button" class="print-view-pill" data-print-view="staff">仅五线谱</button>
+        <button type="button" class="print-view-pill" data-print-view="jianpu">仅双手简谱</button>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button id="btnCancelPrint" class="btn">取消</button>
+      <button id="btnConfirmPrint" class="btn btn-primary" style="font-weight:700">🖨 立即打印 / 导出 PDF</button>
     </div>
   </div>
 </div>
@@ -3081,14 +3227,35 @@
         evTopY.set(ev.id, highestY);
 
         const bottomJn = jpNotes[jpNotes.length - 1];
+        let lowDotCount = 0;
         if (bottomJn.octOffset < 0) {
+          lowDotCount = -bottomJn.octOffset;
           const dotStartY = ulBase + bc * 3.3 + 2.8;
-          for (let d = 0; d < -bottomJn.octOffset; d++) {
+          for (let d = 0; d < lowDotCount; d++) {
             gEv.appendChild(el('circle', {
               cx, cy: dotStartY + d * 3.2, r: 1.25,
               fill: jpNotes.length === 1 ? handColor : '#57534e', class: 'jp-el', 'data-jp-note': ev.id
             }));
           }
+        }
+
+        // Optional toggleable circled fingering annotation on Jianpu (①–⑤ avoids confusion with degrees 1–7!)
+        if (ev.fingers && ev.fingers.length && !ev.tieEnd) {
+          const CIRC = ['', '①', '②', '③', '④', '⑤'];
+          const fCirc = (f) => CIRC[f] || String(f);
+          const fLbl = ev.fingers.length === 1
+            ? fCirc(ev.fingers[0])
+            : `${fCirc(ev.fingers[ev.fingers.length - 1])}/${fCirc(ev.fingers[0])}`;
+          const isRHTrack = handCls === 'hand-rh-el';
+          const fy = isRHTrack
+            ? (highestY - 3.5)
+            : (ulBase + bc * 3.3 + (lowDotCount > 0 ? lowDotCount * 3.2 + 5.5 : 4.5) + 6.5);
+          gEv.appendChild(el('text', {
+            x: cx, y: fy, 'text-anchor': 'middle', 'font-size': '8.5', 'font-weight': '800',
+            'font-family': '"Microsoft YaHei", "PingFang SC", system-ui, sans-serif',
+            fill: isRHTrack ? '#1d4ed8' : '#be123c',
+            class: 'score-finger-num jp-finger-num'
+          }, fLbl));
         }
 
         if (isDotted(ev.dur)) {
@@ -4565,7 +4732,114 @@
       autoScroll = !autoScroll;
       e.currentTarget.classList.toggle('active', autoScroll);
     });
-    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+    // ---- Print Score Modal (with optional Score Fingering Annotations) ----
+    let printPrevState = null;
+    let printViewChoice = currentView;
+    const printModal = document.getElementById('printModal');
+    const chkPrintFingers = document.getElementById('chkPrintFingers');
+    const chkPrintMono = document.getElementById('chkPrintMonoFingers');
+    const printFingersCard = document.getElementById('printFingersCard');
+    const printMonoCard = document.getElementById('printMonoCard');
+    const printFingerStateTag = document.getElementById('printFingerStateTag');
+    const printViewPills = document.querySelectorAll('#printViewPills .print-view-pill');
+
+    const syncPrintModalUI = () => {
+      const fOn = chkPrintFingers.checked;
+      const mOn = chkPrintMono.checked;
+      printFingersCard.classList.toggle('checked', fOn);
+      printMonoCard.classList.toggle('checked', mOn);
+      printFingerStateTag.textContent = fOn ? '打印将标注指法' : '纯净原谱（无指法）';
+      printFingerStateTag.style.background = fOn ? '#dbeafe' : '#f3f4f6';
+      printFingerStateTag.style.color = fOn ? '#1d4ed8' : '#57534e';
+      printViewPills.forEach(p => p.classList.toggle('active', p.dataset.printView === printViewChoice));
+      // Instant live preview on the underlying score sheet!
+      document.body.classList.toggle('show-score-fingers', fOn);
+      document.body.classList.toggle('print-mono-fingers', fOn && mOn);
+    };
+
+    const restoreAfterPrint = () => {
+      if (!printPrevState) return;
+      const prev = printPrevState;
+      printPrevState = null;
+      document.body.classList.toggle('show-score-fingers', prev.scoreFingers);
+      document.body.classList.remove('print-mono-fingers');
+      const btnSFEl = document.getElementById('btnToggleScoreFingers');
+      if (btnSFEl) {
+        btnSFEl.classList.toggle('active', prev.scoreFingers);
+        btnSFEl.textContent = prev.scoreFingers ? '谱面标指法: 开' : '谱面标指法';
+      }
+      if (currentView !== prev.view) {
+        currentView = prev.view;
+        document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === currentView));
+        lastHighlightedBar = -1;
+        renderFullScore();
+        updatePlaybackUI(playheadBeat);
+      }
+    };
+
+    const openPrintModal = () => {
+      if (!SCORE || !CURRENT_SONG) return;
+      printPrevState = {
+        scoreFingers: document.body.classList.contains('show-score-fingers'),
+        view: currentView,
+      };
+      printViewChoice = currentView;
+      const savedPref = localStorage.getItem('piano_print_fingers');
+      chkPrintFingers.checked = savedPref === null ? true : (savedPref === '1');
+      chkPrintMono.checked = localStorage.getItem('piano_print_mono') === '1';
+      document.getElementById('printSongInfo').textContent =
+        `《${CURRENT_SONG.title}》 · 共 ${SCORE.measures.length} 小节`;
+      syncPrintModalUI();
+      printModal.classList.remove('hidden');
+    };
+
+    const closePrintModal = (keepChanges = false) => {
+      printModal.classList.add('hidden');
+      if (!keepChanges) restoreAfterPrint();
+    };
+
+    chkPrintFingers.addEventListener('change', syncPrintModalUI);
+    chkPrintMono.addEventListener('change', syncPrintModalUI);
+    printViewPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        printViewChoice = pill.dataset.printView;
+        syncPrintModalUI();
+      });
+    });
+
+    document.getElementById('btnPrint').addEventListener('click', openPrintModal);
+    document.getElementById('btnClosePrint').addEventListener('click', () => closePrintModal(false));
+    document.getElementById('btnCancelPrint').addEventListener('click', () => closePrintModal(false));
+    printModal.addEventListener('click', (e) => {
+      if (e.target === printModal) closePrintModal(false);
+    });
+
+    window.addEventListener('afterprint', () => {
+      restoreAfterPrint();
+    });
+
+    document.getElementById('btnConfirmPrint').addEventListener('click', () => {
+      const fOn = chkPrintFingers.checked;
+      const mOn = chkPrintMono.checked;
+      try {
+        localStorage.setItem('piano_print_fingers', fOn ? '1' : '0');
+        localStorage.setItem('piano_print_mono', mOn ? '1' : '0');
+      } catch (_) {}
+      if (currentView !== printViewChoice) {
+        currentView = printViewChoice;
+        document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === currentView));
+        lastHighlightedBar = -1;
+        renderFullScore();
+      }
+      document.body.classList.toggle('show-score-fingers', fOn);
+      document.body.classList.toggle('print-mono-fingers', fOn && mOn);
+      printModal.classList.add('hidden');
+      setTimeout(() => {
+        window.print();
+        // Fallback restore if browser does not fire afterprint (e.g. certain headless/webview environments)
+        setTimeout(() => { if (printPrevState) restoreAfterPrint(); }, 800);
+      }, 60);
+    });
 
     const track = document.getElementById('progressTrack');
     track.addEventListener('click', (e) => {
