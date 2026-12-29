@@ -35,6 +35,7 @@
   }
   body.in-player { padding-bottom: 248px; }
   body.in-player.finger-guide-off { padding-bottom: 185px; }
+  body.in-player.hand-anim-on { padding-bottom: 320px; }
   body.in-home { padding-bottom: 48px; }
 
   .hidden { display: none !important; }
@@ -753,6 +754,171 @@
   }
   .dock-toggle-btn:hover { background: #46413b; }
   .dock-toggle-btn.active { background: #1e3a5f; border-color: #3b82f6; color: #fff; }
+  .dock-toggle-btn.hand-anim-btn { border-color: #6b5b45; color: #fde68a; }
+  .dock-toggle-btn.hand-anim-btn.active {
+    background: linear-gradient(135deg, #b45309 0%, #1d4ed8 100%);
+    border-color: #93c5fd;
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(96, 165, 250, 0.35);
+  }
+  .dock-toggle-btn.pedal-btn { display: inline-flex; align-items: center; gap: 5px; border-color: #6b5b45; color: #f3e5c3; }
+  .dock-toggle-btn.pedal-btn.active { background: #3b2d18; border-color: #d97706; color: #fde68a; }
+  .dock-toggle-btn.pedal-btn.pedal-pressed {
+    background: linear-gradient(135deg, #92400e 0%, #d97706 100%);
+    border-color: #fde047;
+    color: #fffbeb;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.45);
+  }
+  .pedal-led {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #6b6459; transition: background 0.08s ease, box-shadow 0.08s ease;
+  }
+  .dock-toggle-btn.pedal-btn.pedal-pressed .pedal-led {
+    background: #fef08a; box-shadow: 0 0 6px #fde047;
+  }
+  .ht-pedal-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 9px; border-radius: 99px; font-size: 11px; font-weight: 800;
+    border: 1px solid #4a453f; background: rgba(255,255,255,0.04); color: #a8a29e;
+    white-space: nowrap; flex-shrink: 0; transition: all 0.09s ease;
+  }
+  .ht-pedal-pill.down {
+    background: rgba(217, 119, 6, 0.24); border-color: rgba(251, 191, 36, 0.78); color: #fde68a;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.28);
+  }
+  .ht-pedal-pill.change {
+    background: rgba(251, 146, 60, 0.16); border-color: rgba(253, 186, 116, 0.72); color: #fed7aa;
+  }
+  .ht-pedal-sym { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 900; font-size: 12.5px; }
+
+  /* Interactive 3D Brass Sustain Pedal HUD (bottom-right dark stage skirt in Hand Animation Mode) */
+  .sustain-pedal-hud {
+    display: none;
+    position: absolute;
+    right: 10px;
+    bottom: 4px;
+    z-index: 12;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 10px 3px 8px;
+    border-radius: 9px;
+    background: rgba(15, 16, 20, 0.86);
+    border: 1px solid rgba(217, 160, 66, 0.36);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.1s ease, box-shadow 0.12s ease, background 0.1s ease;
+  }
+  .piano-dock.hand-anim-mode .sustain-pedal-hud { display: inline-flex; }
+  .sustain-pedal-hud:hover { border-color: rgba(251, 191, 36, 0.72); }
+  .sustain-pedal-hud.down {
+    background: rgba(44, 27, 8, 0.92);
+    border-color: rgba(251, 191, 36, 0.90);
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.40), 0 4px 12px rgba(0, 0, 0, 0.55);
+  }
+  .sustain-pedal-hud.change { border-color: rgba(253, 186, 116, 0.78); }
+  .pedal-svg-wrap { width: 42px; height: 32px; display: flex; align-items: center; justify-content: center; perspective: 120px; }
+  .pedal-lever-g {
+    transform-origin: 21px 7px;
+    transition: transform 0.085s cubic-bezier(0.22, 1, 0.36, 1), filter 0.09s ease;
+  }
+  .sustain-pedal-hud.down .pedal-lever-g {
+    transform: translateY(4.5px) scaleY(0.86);
+    filter: drop-shadow(0 0 5px rgba(251, 191, 36, 0.78));
+  }
+  .sustain-pedal-hud.change .pedal-lever-g { transform: translateY(0.5px) scaleY(0.98); }
+  .pedal-hud-meta { display: flex; flex-direction: column; line-height: 1.15; }
+  .pedal-hud-title { font-size: 11px; font-weight: 800; color: #e5d8bc; display: flex; align-items: center; gap: 4px; }
+  .sustain-pedal-hud.down .pedal-hud-title { color: #fde047; }
+  .pedal-hud-sub { font-size: 9.5px; color: #9c9487; white-space: nowrap; }
+  .sustain-pedal-hud.down .pedal-hud-sub { color: #fcd34d; }
+
+  /* Subtle warm acoustic sustain-pedal resonance glow on pedaled keys (distinct from finger-pressed keys!) */
+  .white-key.pedal-sustain {
+    box-shadow: inset 0 -12px 15px -4px rgba(245, 158, 11, 0.56), inset 0 0 0 1.5px rgba(251, 191, 36, 0.65);
+    background: linear-gradient(180deg, #fffdf7 0%, #fef3c7 100%);
+  }
+  .black-key.pedal-sustain {
+    box-shadow: inset 0 -9px 11px -2px rgba(245, 158, 11, 0.72), inset 0 0 0 1.5px rgba(251, 191, 36, 0.72);
+  }
+  .hand-opacity-ctrl {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #2b2825; border: 1px solid #4a453f; border-radius: 6px;
+    padding: 2px 9px; font-size: 11px; color: #e8e2d6;
+  }
+  .hand-opacity-ctrl input[type="range"] { width: 72px; accent-color: #60a5fa; cursor: pointer; }
+  .hand-opacity-ctrl strong { min-width: 30px; text-align: right; color: #93c5fd; font-variant-numeric: tabular-nums; }
+
+  /* Real-time Playing Technique Strip (Hand Animation Mode) */
+  .hand-tech-strip {
+    max-width: 1120px; margin: 0 auto; padding: 4px 14px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: 10px;
+    overflow: hidden;
+    border-bottom: 1px solid #2e2b28; font-size: 11px; color: #d6cfc2;
+  }
+  .hand-tech-group {
+    display: flex; align-items: center; flex-wrap: nowrap; gap: 5px;
+    flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap;
+  }
+  .ht-badge {
+    display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px;
+    font-size: 11px; font-weight: 800; white-space: nowrap; flex-shrink: 0;
+  }
+  .ht-lh { background: rgba(245, 158, 11, 0.22); border: 1px solid rgba(251, 191, 36, 0.65); color: #fde68a; }
+  .ht-rh { background: rgba(59, 130, 246, 0.24); border: 1px solid rgba(147, 197, 253, 0.65); color: #bfdbfe; }
+  .ht-tip { color: #b8b0a2; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 0 1 auto; }
+  .ht-notes { display: inline-flex; gap: 4px; flex-wrap: nowrap; flex-shrink: 0; }
+  .ht-note {
+    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 4px; padding: 0 5px; font-size: 10.5px; font-weight: 700; color: #f5f0e6;
+    font-variant-numeric: tabular-nums;
+  }
+  .hand-tech-dyn {
+    display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.04); border: 1px solid #3a3632; border-radius: 6px;
+    padding: 2px 9px; font-size: 11px; color: #c7bfb3; white-space: nowrap;
+  }
+  .ht-dyn-sym { font-family: Georgia, serif; font-style: italic; font-weight: 800; font-size: 13px; color: #fcd34d; }
+
+  /* Piano Stage + Translucent 3D Hand Canvas Overlay */
+  .piano-stage { position: relative; min-width: 880px; width: 100%; }
+  .hand-overlay-canvas {
+    position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 8; display: none;
+  }
+  .piano-dock.hand-anim-mode .piano-wrap { padding: 4px 14px 6px; }
+  .piano-dock.hand-anim-mode .piano-stage {
+    padding-bottom: 48px;
+    background: linear-gradient(180deg, #1b1917 0%, #0e0e10 100%);
+    border-radius: 0 0 6px 6px;
+    overflow: hidden;
+  }
+  .piano-dock.hand-anim-mode .piano-keys { height: 146px; }
+  .piano-dock.hand-anim-mode .hand-overlay-canvas { display: block; }
+  .piano-dock.hand-anim-mode .key-finger { display: none !important; }
+  .piano-dock.hand-anim-mode .white-key.active-lh {
+    background: linear-gradient(180deg, #fef08a 0%, #f59e0b 55%, #dc2626 100%);
+    color: #fff;
+    box-shadow: inset 0 0 12px rgba(254, 240, 138, 0.75);
+  }
+  .piano-dock.hand-anim-mode .white-key.active-rh {
+    background: linear-gradient(180deg, #dbeafe 0%, #6366f1 55%, #2563eb 100%);
+    color: #fff;
+    box-shadow: inset 0 0 12px rgba(191, 219, 254, 0.75);
+  }
+  .piano-dock.hand-anim-mode .black-key.active-lh {
+    background: linear-gradient(180deg, #fcd34d 0%, #ea580c 100%);
+  }
+  .piano-dock.hand-anim-mode .black-key.active-rh {
+    background: linear-gradient(180deg, #93c5fd 0%, #4f46e5 100%);
+  }
+  .extra-key-lbl { display: none; }
+  .piano-dock.hand-anim-mode .extra-key-lbl { display: inline; }
+  .black-key-lbl {
+    display: none; font-size: 7.5px; font-weight: 700; color: rgba(226, 232, 240, 0.72);
+    pointer-events: none; margin-bottom: 2px;
+  }
+  .piano-dock.hand-anim-mode .black-key-lbl { display: inline; }
 
   /* Live 10-Finger Visual Guidance Strip */
   .finger-guide-strip {
@@ -1122,6 +1288,13 @@
         <span id="liveNoteText" style="color:#fcd34d;font-variant-numeric:tabular-nums;"></span>
       </div>
       <div class="dock-controls">
+        <button id="btnToggleHandAnim" class="dock-toggle-btn hand-anim-btn" title="一键切换到仿真手部动画与实时弹法标注">🙌 手部动画</button>
+        <button id="btnTogglePedal" class="dock-toggle-btn pedal-btn active" title="开启/关闭智能延音踏板（播放时随和声自动踩放，按住 Shift 或右下角踏板可手动踩踏板）"><span class="pedal-led"></span><span id="pedalBtnText">踏板: 自动</span></button>
+        <label id="handOpacityWrap" class="hand-opacity-ctrl hidden" title="调节仿真手部透明度（15%–100%），便于透过手部查看琴键名称">
+          <span>手部透明度</span>
+          <input id="handOpacitySlider" type="range" min="15" max="100" value="74">
+          <strong id="handOpacityVal">74%</strong>
+        </label>
         <button id="btnToggleFingerGuide" class="dock-toggle-btn active" title="显示/隐藏十指可视化按键指导">🖐 指法指导: 开</button>
         <button id="btnToggleScoreFingers" class="dock-toggle-btn" title="在五线谱音符旁显示推荐指法数字 1–5">谱面标指法</button>
         <button id="btnToggleDock" class="dock-toggle-btn">收起键盘 ▾</button>
@@ -1221,8 +1394,60 @@
       </div>
     </div>
 
+    <!-- Real-time Playing Technique Strip (shown only in Hand Animation Mode) -->
+    <div id="handTechStrip" class="hand-tech-strip hidden">
+      <div id="handTechLH" class="hand-tech-group">
+        <span class="ht-badge ht-lh">左手弹法 · 准备就绪</span>
+        <span class="ht-tip">点击「播放」或点击琴键查看实时左手手型与弹法指引</span>
+      </div>
+      <div id="handTechRH" class="hand-tech-group">
+        <span class="ht-badge ht-rh">右手弹法 · 准备就绪</span>
+        <span class="ht-tip">自然恒定指长 · 3D 关节弧度模拟</span>
+      </div>
+      <div id="handTechPedal" class="ht-pedal-pill">
+        <span class="ht-pedal-sym">Ped.</span><span>延音踏板 · 待命</span>
+      </div>
+      <div id="handTechDyn" class="hand-tech-dyn">
+        <span class="ht-dyn-sym">mf</span><span>中强歌唱 · 放松连贯</span>
+      </div>
+    </div>
+
     <div class="piano-wrap">
-      <div id="pianoKeys" class="piano-keys"></div>
+      <div id="pianoStage" class="piano-stage">
+        <div id="pianoKeys" class="piano-keys"></div>
+        <canvas id="handOverlayCanvas" class="hand-overlay-canvas"></canvas>
+        <!-- Live Interactive 3D Brass Grand Piano Sustain Pedal (Right Damper Pedal) -->
+        <div id="sustainPedalHud" class="sustain-pedal-hud" title="实时右踏板（延音踏板）：播放时随和声自动踩放，按住此处或按住键盘 Shift 可手动踩踏板">
+          <div class="pedal-svg-wrap">
+            <svg width="42" height="32" viewBox="0 0 42 32" aria-label="钢琴延音踏板">
+              <defs>
+                <linearGradient id="brassPedalGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fef08a"/>
+                  <stop offset="45%" stop-color="#eab308"/>
+                  <stop offset="85%" stop-color="#b45309"/>
+                  <stop offset="100%" stop-color="#78350f"/>
+                </linearGradient>
+                <linearGradient id="brassSpecGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>
+                  <stop offset="100%" stop-color="#fef08a" stop-opacity="0.05"/>
+                </linearGradient>
+              </defs>
+              <rect x="11" y="2" width="20" height="8" rx="3" fill="#09090b" stroke="#44403c" stroke-width="1"/>
+              <rect x="14" y="4" width="14" height="3.5" rx="1.5" fill="#7f1d1d" opacity="0.78"/>
+              <g class="pedal-lever-g">
+                <path d="M 18 6 L 24 6 L 26 15 C 28 19 29 24 25 27 C 23 28.6 19 28.6 17 27 C 13 24 14 19 16 15 Z"
+                      fill="url(#brassPedalGrad)" stroke="#fef9c3" stroke-width="0.9"/>
+                <path d="M 19.5 8 L 22.5 8 L 24 16 C 25 19.5 25 23 22.5 25 C 21.3 25.8 20.7 25.8 19.5 25 C 17 23 17 19.5 18 16 Z"
+                      fill="url(#brassSpecGrad)"/>
+              </g>
+            </svg>
+          </div>
+          <div class="pedal-hud-meta">
+            <span class="pedal-hud-title"><span id="pedalHudSym" style="font-family:Georgia,serif;font-style:italic">Ped.</span><span id="pedalHudState">延音踏板</span></span>
+            <span id="pedalHudHint" class="pedal-hud-sub">自动和声 · Shift手动</span>
+          </div>
+        </div>
+      </div>
     </div>
   </aside>
 </div>
@@ -1427,6 +1652,8 @@
 <script src="songs/ode_to_joy.js"></script>
 <script src="songs/fur_elise.js"></script>
 <script src="songs/canon_in_d.js"></script>
+<!-- 仿真 3D 恒定骨长手部动画引擎（纯本地离线） -->
+<script src="hand_animation.js"></script>
 
 <script>
 (() => {
@@ -1559,21 +1786,29 @@
       }
     }
     if (n === 3) {
+      const span = pitches[2].midi - pitches[0].midi;
       const g1 = pitches[1].midi - pitches[0].midi;
       const g2 = pitches[2].midi - pitches[1].midi;
+      const ratio = g1 / Math.max(1, span); // 0..1 position of middle note
       if (hand === 'rh') {
-        const mid = g1 >= g2 + 2 ? 3 : (g2 >= g1 + 2 ? 2 : 3);
+        const mid = ratio <= 0.36 ? 2 : (ratio >= 0.62 && span >= 9 ? 4 : 3);
         return [1, mid, 5];
       } else {
-        const mid = g1 >= g2 + 2 ? 2 : (g2 >= g1 + 2 ? 3 : 3);
+        const mid = ratio >= 0.64 ? 2 : (ratio <= 0.38 && span >= 9 ? 4 : 3);
         return [5, mid, 1];
       }
     }
     if (n === 4) {
+      const g1 = pitches[1].midi - pitches[0].midi;
       const g2 = pitches[2].midi - pitches[1].midi;
       const g3 = pitches[3].midi - pitches[2].midi;
-      if (hand === 'rh') return [1, 2, g2 > g3 ? 4 : 3, 5];
-      return [5, g2 > g3 ? 3 : 4, 2, 1];
+      if (hand === 'rh') {
+        // Put 2-3 close if lower interval is tighter, 3-4 close if upper interval is tighter
+        return [1, 2, g2 >= g3 ? 4 : 3, 5];
+      } else {
+        // Mirror of RH: if lowest gap g1 is tight (e.g. F#3-A3-D4-E4), use [5, 4, 2, 1]!
+        return [5, g1 <= g2 ? 4 : 3, 2, 1];
+      }
     }
     // 5+ notes fallback
     return pitches.map((_, i) => hand === 'rh' ? Math.min(5, i + 1) : Math.max(1, 5 - i));
@@ -2302,7 +2537,57 @@
     assignTrackFingerings(measures, 'rh');
     assignTrackFingerings(measures, 'lh');
 
-    return { measures, totalBeats: absCursor, sections: song.sections };
+    // Build harmonic auto-sustain pedal timeline (Ped. / * syncopated chord changes!)
+    const pedalSegments = buildPedalSegments(measures);
+
+    return { measures, totalBeats: absCursor, sections: song.sections, pedalSegments };
+  }
+
+  /**
+   * Builds a musical syncopated damper-pedal schedule from chord markings & bass roots.
+   * Each harmonic change triggers a crisp pedal lift (* 换踏板) then warm sustain (Ped. 踩下).
+   */
+  function buildPedalSegments(measures) {
+    const segs = [];
+    for (const m of measures) {
+      const bounds = [];
+      if (m.chords && m.chords.length > 0) {
+        m.chords.forEach(ch => {
+          const b = Math.max(0, Math.min(m.beats - 0.25, ch.beat || 0));
+          if (!bounds.some(x => Math.abs(x.beat - b) < 0.15)) {
+            bounds.push({ beat: b, text: ch.text || '' });
+          }
+        });
+        bounds.sort((a, b) => a.beat - b.beat);
+        if (bounds[0].beat > 0.15) bounds.unshift({ beat: 0, text: '' });
+      } else {
+        bounds.push({ beat: 0, text: '' });
+        // Without chord symbols (e.g. MIDI import), split half-bar when LH bass changes root!
+        if (m.beats >= 3.5 && m.lh && m.lh.length >= 2) {
+          const firstLh = m.lh.find(e => !e.isRest && e.pitches.length);
+          const midLh = m.lh.find(e => !e.isRest && e.pitches.length && e.beat >= m.beats * 0.45 && e.beat <= m.beats * 0.65);
+          if (firstLh && midLh && Math.abs(midLh.pitches[0].midi - firstLh.pitches[0].midi) >= 2) {
+            bounds.push({ beat: midLh.beat, text: '' });
+          }
+        }
+      }
+
+      for (let i = 0; i < bounds.length; i++) {
+        const sLocal = bounds[i].beat;
+        const eLocal = (i + 1 < bounds.length) ? bounds[i + 1].beat : m.beats;
+        if (eLocal - sLocal < 0.25) continue;
+        // Skip segments that are pure silence in both hands (lift pedal cleanly on rests!)
+        const hasSound = (m.lh || []).some(e => !e.isRest && e.beat >= sLocal - 0.05 && e.beat < eLocal - 0.05) ||
+                         (m.rh || []).some(e => !e.isRest && e.beat >= sLocal - 0.05 && e.beat < eLocal - 0.05);
+        if (!hasSound) continue;
+        segs.push({
+          startBeat: m.barStartBeat + sLocal,
+          endBeat:   m.barStartBeat + eLocal,
+          chordText: bounds[i].text,
+        });
+      }
+    }
+    return segs;
   }
 
   /* =========================================================================
@@ -3159,7 +3444,64 @@
   let metroGain = null;
   let activeOscillators = [];
 
-  const audioState = { handMode: 'both', rhVol: 1.0, lhVol: 0.88, metroOn: false };
+  const audioState = { handMode: 'both', rhVol: 1.0, lhVol: 0.88, metroOn: false, pedalMode: 'auto' };
+  let manualPedalDown = false;
+  let manualSustainedVoices = [];
+  const manualSustainedMidis = new Set();
+
+  function getPedalSegmentAtBeat(beat) {
+    if (!SCORE || !SCORE.pedalSegments) return null;
+    const segs = SCORE.pedalSegments;
+    for (let i = 0; i < segs.length; i++) {
+      if (beat >= segs[i].startBeat - 0.015 && beat < segs[i].endBeat - 0.015) return segs[i];
+    }
+    return null;
+  }
+
+  function evalPedalAtBeat(beat) {
+    if (manualPedalDown) {
+      return { state: 'down', isDown: true, isChange: false, sym: 'Ped.', label: '手动踩下', hint: '正在手动踩踏板延音', seg: null };
+    }
+    if (audioState.pedalMode === 'off') {
+      return { state: 'off', isDown: false, isChange: false, sym: '—', label: '已关闭', hint: '干音练习模式 · Shift可临时踩', seg: null };
+    }
+    if (!isPlaying || !SCORE) {
+      return { state: 'ready', isDown: false, isChange: false, sym: 'Ped.', label: '自动待命', hint: '自动和声 · 按住/Shift手动', seg: null };
+    }
+    const seg = getPedalSegmentAtBeat(beat);
+    if (!seg) {
+      return { state: 'up', isDown: false, isChange: false, sym: '*', label: '抬起清音', hint: '休止段 · 踏板抬起', seg: null };
+    }
+    const elapsed = beat - seg.startBeat;
+    const liftWin = Math.min(0.11, (seg.endBeat - seg.startBeat) * 0.16);
+    if (seg.startBeat > 0.05 && elapsed >= 0 && elapsed < liftWin) {
+      return {
+        state: 'change', isDown: false, isChange: true, sym: '*',
+        label: '换踏板', hint: seg.chordText ? `切分换和声 → ${seg.chordText}` : '切分抬起换踏板', seg,
+      };
+    }
+    return {
+      state: 'down', isDown: true, isChange: false, sym: 'Ped.',
+      label: '踩下延音', hint: seg.chordText ? `和声延音 · ${seg.chordText}` : '右踏板踩下延音', seg,
+    };
+  }
+
+  function releaseManualPedalVoices() {
+    if (!audioCtx || manualSustainedVoices.length === 0) {
+      manualSustainedMidis.clear();
+      return;
+    }
+    const now = audioCtx.currentTime;
+    manualSustainedVoices.forEach(({ osc, noteOut }) => {
+      try {
+        noteOut.gain.cancelScheduledValues(now);
+        noteOut.gain.setTargetAtTime(0.0001, now, 0.035);
+        osc.stop(now + 0.16);
+      } catch (_) {}
+    });
+    manualSustainedVoices = [];
+    manualSustainedMidis.clear();
+  }
 
   function createConcertReverb(ctx) {
     const sr = ctx.sampleRate;
@@ -3216,23 +3558,37 @@
     }
   }
 
-  function playPianoNote(midi, startTime, durSec, velocity, hand) {
+  function playPianoNote(midi, startTime, durSec, velocity, hand, pedalReleaseTime = null, isManual = false) {
     ensureAudio();
     const bus = hand === 'lh' ? lhGain : rhGain;
     const freq = midiToFreq(midi);
 
     const highSoftener = midi > 84 ? Math.max(0.55, 1 - (midi - 84) * 0.038) : 1.0;
-    const sustainTail = hand === 'lh' ? Math.min(1.45, Math.max(0.65, durSec * 1.4)) : Math.min(1.15, Math.max(0.42, durSec * 0.8));
-    const totalDur = durSec + sustainTail;
+    const pedalActive = (pedalReleaseTime !== null) || (isManual && manualPedalDown);
+    let totalDur;
+    let damperCutTime = null;
+    if (isManual && manualPedalDown) {
+      totalDur = Math.max(durSec, 3.4);
+    } else if (pedalReleaseTime !== null && pedalReleaseTime > startTime + durSec) {
+      const heldDur = Math.min(3.6, pedalReleaseTime - startTime);
+      damperCutTime = startTime + heldDur;
+      totalDur = heldDur + 0.14;
+    } else if (audioState.pedalMode === 'off' && !manualPedalDown) {
+      // Crisp dry piano damping when pedal is explicitly OFF
+      totalDur = durSec + 0.22;
+    } else {
+      const sustainTail = hand === 'lh' ? Math.min(1.45, Math.max(0.65, durSec * 1.4)) : Math.min(1.15, Math.max(0.42, durSec * 0.8));
+      totalDur = durSec + sustainTail;
+    }
     const stopTime = startTime + totalDur + 0.05;
 
     const noteOut = audioCtx.createGain();
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'lowpass';
     const brightPeak = Math.min(11000, freq * (3.5 + velocity * 5.8));
-    const mellowEnd  = Math.max(380, freq * 2.0);
+    const mellowEnd  = Math.max(380, freq * (pedalActive ? 2.4 : 1.9));
     filter.frequency.setValueAtTime(brightPeak, startTime);
-    filter.frequency.exponentialRampToValueAtTime(mellowEnd, startTime + Math.min(1.5, totalDur));
+    filter.frequency.exponentialRampToValueAtTime(mellowEnd, startTime + Math.min(2.2, totalDur));
     filter.Q.value = 0.65;
 
     let destNode = bus;
@@ -3249,8 +3605,15 @@
     const peakGain = (hand === 'lh' ? 0.155 : 0.195) * Math.max(0.25, velocity) * highSoftener;
     noteOut.gain.setValueAtTime(0.0001, startTime);
     noteOut.gain.linearRampToValueAtTime(peakGain, startTime + 0.009);
-    noteOut.gain.exponentialRampToValueAtTime(peakGain * 0.46, startTime + Math.min(0.35, durSec + 0.14));
-    noteOut.gain.exponentialRampToValueAtTime(0.0001, stopTime);
+    if (damperCutTime !== null) {
+      // Warm acoustic sustain while pedal is down, then clean felt-damper release right at * 换踏板!
+      noteOut.gain.exponentialRampToValueAtTime(peakGain * 0.42, startTime + Math.min(0.45, totalDur * 0.35));
+      noteOut.gain.exponentialRampToValueAtTime(Math.max(0.004, peakGain * 0.14), damperCutTime);
+      noteOut.gain.exponentialRampToValueAtTime(0.0001, stopTime);
+    } else {
+      noteOut.gain.exponentialRampToValueAtTime(peakGain * 0.46, startTime + Math.min(0.35, durSec + 0.14));
+      noteOut.gain.exponentialRampToValueAtTime(0.0001, stopTime);
+    }
 
     const partials = [
       { mult: 1.0,    detune: -1.0, amp: 0.56, type: 'triangle' },
@@ -3269,14 +3632,18 @@
       osc.detune.setValueAtTime(p.detune, startTime);
       g.gain.setValueAtTime(p.amp, startTime);
       if (p.mult > 1.5) {
-        g.gain.exponentialRampToValueAtTime(0.0008, startTime + Math.min(totalDur, 0.85 / p.mult + durSec * 0.4));
+        g.gain.exponentialRampToValueAtTime(0.0008, startTime + Math.min(totalDur, 0.95 / p.mult + durSec * 0.5));
       }
       osc.connect(g);
       g.connect(filter);
       osc.start(startTime);
       osc.stop(stopTime);
       activeOscillators.push({ osc, noteOut, stopTime });
+      if (isManual && manualPedalDown) {
+        manualSustainedVoices.push({ osc, noteOut, midi });
+      }
     });
+    if (isManual && manualPedalDown) manualSustainedMidis.add(midi);
 
     const noiseLen = Math.floor(audioCtx.sampleRate * 0.015);
     const noiseBuf = audioCtx.createBuffer(1, noiseLen, audioCtx.sampleRate);
@@ -3333,6 +3700,9 @@
   let loopSection = false;
   let autoScroll = true;
   let fingerGuideOn = true;
+  let handAnimOn = false;
+  const handAnimator = window.PianoHandAnimator ? new window.PianoHandAnimator() : null;
+  window.__HAND_ANIM = handAnimator;
   let lastHighlightedBar = -1;
 
   function getMeasureAtBeat(beat) {
@@ -3383,10 +3753,21 @@
         const t = anchorAudioTime + (ev.absBeat - anchorBeat) * spb;
         const durSec = ev.playDur * spb;
         const startT = Math.max(audioCtx.currentTime + 0.002, t);
-        const rollStep = ev.arp ? 0.036 : (ev.pitches.length >= 3 ? 0.009 : 0);
+        const spanSemi = ev.pitches.length >= 2 ? (ev.pitches[ev.pitches.length - 1].midi - ev.pitches[0].midi) : 0;
+        const isSuperWideRoll = spanSemi >= 14; // > 9th chord rolls naturally with sustain pedal!
+        const rollStep = ev.arp ? 0.036 : (isSuperWideRoll ? 0.030 : (ev.pitches.length >= 3 ? 0.009 : 0));
+
+        // Real harmonic damper-pedal release time (damps cleanly at next chord change * 换踏板!)
+        let pedalReleaseTime = null;
+        if (manualPedalDown || audioState.pedalMode === 'auto') {
+          const seg = getPedalSegmentAtBeat(ev.absBeat + 0.01);
+          if (seg) {
+            pedalReleaseTime = anchorAudioTime + (seg.endBeat - anchorBeat) * spb;
+          }
+        }
         ev.pitches.forEach((p, pi) => {
           const velBoost = (ev.hand === 'rh' && pi === ev.pitches.length - 1) ? 1.05 : 0.86;
-          playPianoNote(p.midi, startT + pi * rollStep, durSec, ev.vel * velBoost, ev.hand);
+          playPianoNote(p.midi, startT + pi * rollStep, durSec, ev.vel * velBoost, ev.hand, pedalReleaseTime, false);
         });
       }
     }
@@ -3504,6 +3885,30 @@
 
   function hideAllPlayheads() { measureGeometry.forEach(g => g.playhead.classList.remove('visible')); }
 
+  function scrollSystemIntoSafeZone(systemEl, force = false, smooth = true) {
+    if (!systemEl) return;
+    const toolbar = document.querySelector('.toolbar-wrap');
+    const dock = document.getElementById('pianoDock');
+    const topSafe = (toolbar ? toolbar.getBoundingClientRect().height : 148) + 8;
+    const dockH = dock ? (dock.classList.contains('collapsed') ? 40 : dock.getBoundingClientRect().height) : 220;
+    const botSafe = window.innerHeight - dockH - 10;
+    const rect = systemEl.getBoundingClientRect();
+
+    if (!force && rect.top >= topSafe && rect.bottom <= botSafe) return;
+
+    const safeH = Math.max(120, botSafe - topSafe);
+    let desiredTop;
+    if (rect.height <= safeH) {
+      // Center comfortably inside the TRUE visible band between top toolbar and bottom piano dock
+      desiredTop = topSafe + (safeH - rect.height) * 0.45;
+    } else {
+      // On compact viewports, ensure the ENTIRE bottom (including LH jianpu!) stays cleanly above the dock
+      desiredTop = Math.min(topSafe, botSafe - rect.height);
+    }
+    const targetY = Math.max(0, window.scrollY + rect.top - desiredTop);
+    window.scrollTo({ top: targetY, behavior: smooth ? 'smooth' : 'instant' });
+  }
+
   function highlightCurrentMeasure(bar) {
     if (lastHighlightedBar === bar) return;
     if (measureGeometry.has(lastHighlightedBar)) {
@@ -3515,13 +3920,7 @@
       const cur = measureGeometry.get(bar);
       cur.hitRect.classList.add('active');
       if (autoScroll && isPlaying) {
-        const rect = cur.systemEl.getBoundingClientRect();
-        const topSafe = 175;
-        const dockH = document.getElementById('pianoDock').classList.contains('collapsed') ? 55 : (fingerGuideOn ? 245 : 185);
-        const botSafe = window.innerHeight - dockH;
-        if (rect.top < topSafe || rect.bottom > botSafe) {
-          cur.systemEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
+        scrollSystemIntoSafeZone(cur.systemEl, false, true);
       }
     }
     lastHighlightedBar = bar;
@@ -3603,16 +4002,19 @@
     const spb = secondsPerBeat();
     document.getElementById('timeReadout').textContent = `${formatTime(beat * spb)} / ${formatTime(SCORE.totalBeats * spb)}`;
 
-    // Active notes & finger maps (midi -> finger 1..5)
+    // Active notes & finger maps (midi -> finger 1..5), plus current active event timing for realistic chord rolls
     const newSounding = new Set();
     const rhActiveMap = new Map();
     const lhActiveMap = new Map();
+    let rhActiveEv = null;
+    let lhActiveEv = null;
 
     const checkTrack = (track, hand) => {
       if ((hand === 'rh' && audioState.handMode === 'lh') || (hand === 'lh' && audioState.handMode === 'rh')) return;
       for (const ev of track) {
         if (!ev.isRest && beat >= ev.absBeat - 0.02 && beat < ev.absBeat + ev.dur - 0.02) {
           if (isPlaying) newSounding.add(ev.id);
+          if (hand === 'rh') rhActiveEv = ev; else lhActiveEv = ev;
           ev.pitches.forEach((p, pi) => {
             const f = (ev.fingers && ev.fingers[pi]) || 3;
             (hand === 'rh' ? rhActiveMap : lhActiveMap).set(p.midi, f);
@@ -3644,9 +4046,9 @@
     // Even when paused on a measure, preview the first notes of the current position so the user sees immediate finger guidance!
     const { nextRh, nextLh } = findNextUpcomingNotes(isPlaying ? beat : beat - 0.04);
     if (isPlaying) {
-      updatePianoAndFingerGuide(rhActiveMap, lhActiveMap, nextRh, nextLh);
+      updatePianoAndFingerGuide(rhActiveMap, lhActiveMap, nextRh, nextLh, rhActiveEv, lhActiveEv);
     } else {
-      updatePianoAndFingerGuide(new Map(), new Map(), nextRh, nextLh);
+      updatePianoAndFingerGuide(new Map(), new Map(), nextRh, nextLh, null, null);
     }
   }
 
@@ -3669,11 +4071,10 @@
 
     const previewClickKey = (m) => {
       const hand = m >= 60 ? 'rh' : 'lh';
-      // Intuitive default finger preview for manual key testing
       const defaultFinger = hand === 'rh'
         ? Math.max(1, Math.min(5, Math.round((m - 60) / 3) + 1))
         : Math.max(1, Math.min(5, 5 - Math.round((m - 48) / 3)));
-      playPianoNote(m, (ensureAudio(), audioCtx.currentTime), 0.7, 0.8, hand);
+      playPianoNote(m, (ensureAudio(), audioCtx.currentTime), 0.7, 0.8, hand, null, true);
       const rhM = new Map(), lhM = new Map();
       (hand === 'rh' ? rhM : lhM).set(m, defaultFinger);
       updatePianoAndFingerGuide(rhM, lhM, new Map(), new Map());
@@ -3686,11 +4087,14 @@
       const key = document.createElement('div');
       key.className = 'white-key';
       key.dataset.midi = m;
+      const lbl = document.createElement('span');
       if (m % 12 === 0 || m === 62) {
-        const lbl = document.createElement('span');
         lbl.textContent = midiToDisplayName(m);
-        key.appendChild(lbl);
+      } else {
+        lbl.className = 'extra-key-lbl';
+        lbl.textContent = midiToDisplayName(m).replace(/\d+$/, '');
       }
+      key.appendChild(lbl);
       const badge = document.createElement('span');
       badge.className = 'key-finger';
       key.appendChild(badge);
@@ -3700,6 +4104,7 @@
     });
 
     let wIdx = 0;
+    const blackLblNames = { 1: 'C#', 3: 'D#', 6: 'F#', 8: 'G#', 10: 'A#' };
     for (let m = PIANO_START; m <= PIANO_END; m++) {
       if (!BLACK_SEMIS.has(m % 12)) {
         wIdx++;
@@ -3710,6 +4115,10 @@
         const pctWidth = (100 / wCount) * 0.62;
         key.style.width = pctWidth + '%';
         key.style.left  = ((wIdx / wCount) * 100 - pctWidth / 2) + '%';
+        const bLbl = document.createElement('span');
+        bLbl.className = 'black-key-lbl';
+        bLbl.textContent = blackLblNames[m % 12] || '';
+        key.appendChild(bLbl);
         const badge = document.createElement('span');
         badge.className = 'key-finger';
         key.appendChild(badge);
@@ -3724,7 +4133,64 @@
     updatePianoAndFingerGuide(new Map(), new Map(), new Map(), new Map());
   }
 
-  function updatePianoAndFingerGuide(rhActive, lhActive, rhNext, lhNext) {
+  function computePedalSustainedMidis(pedalInfo, rhActive, lhActive) {
+    const sustained = new Set();
+    if (!pedalInfo || !pedalInfo.isDown) return sustained;
+    if (manualPedalDown) {
+      manualSustainedMidis.forEach(m => {
+        if (!rhActive.has(m) && !lhActive.has(m)) sustained.add(m);
+      });
+    }
+    if (isPlaying && pedalInfo.seg && ALL_VISUAL_EVENTS.length) {
+      const sStart = pedalInfo.seg.startBeat - 0.02;
+      const curBeat = playheadBeat + 0.01;
+      const wantRh = audioState.handMode !== 'lh';
+      const wantLh = audioState.handMode !== 'rh';
+      for (let i = 0; i < ALL_VISUAL_EVENTS.length; i++) {
+        const ev = ALL_VISUAL_EVENTS[i];
+        if (ev.absBeat < sStart) continue;
+        if (ev.absBeat > curBeat) break;
+        if ((ev.hand === 'rh' && !wantRh) || (ev.hand === 'lh' && !wantLh)) continue;
+        for (const p of ev.pitches) {
+          if (!rhActive.has(p.midi) && !lhActive.has(p.midi)) sustained.add(p.midi);
+        }
+      }
+    }
+    return sustained;
+  }
+
+  function updatePedalVisualUI(pedalInfo) {
+    const btn = document.getElementById('btnTogglePedal');
+    const btnText = document.getElementById('pedalBtnText');
+    const hud = document.getElementById('sustainPedalHud');
+    const hudSym = document.getElementById('pedalHudSym');
+    const hudState = document.getElementById('pedalHudState');
+    const hudHint = document.getElementById('pedalHudHint');
+    const techPill = document.getElementById('handTechPedal');
+
+    if (btn && btnText) {
+      btn.classList.toggle('active', audioState.pedalMode === 'auto' || manualPedalDown);
+      btn.classList.toggle('pedal-pressed', pedalInfo.isDown);
+      btnText.textContent = manualPedalDown
+        ? '踏板: 踩下'
+        : (audioState.pedalMode === 'auto' ? (pedalInfo.isDown ? '踏板: 踩下' : (pedalInfo.isChange ? '踏板: 换音' : '踏板: 自动')) : '踏板: 关');
+    }
+    if (hud) {
+      hud.classList.toggle('down', pedalInfo.isDown);
+      hud.classList.toggle('change', pedalInfo.isChange);
+      if (hudSym) hudSym.textContent = pedalInfo.sym;
+      if (hudState) hudState.textContent = pedalInfo.label;
+      if (hudHint) hudHint.textContent = pedalInfo.hint;
+    }
+    if (techPill) {
+      techPill.classList.toggle('down', pedalInfo.isDown);
+      techPill.classList.toggle('change', pedalInfo.isChange);
+      techPill.innerHTML = `<span class="ht-pedal-sym">${pedalInfo.sym}</span><span>${pedalInfo.label}</span>`;
+    }
+    window.__PEDAL_STATE = pedalInfo;
+  }
+
+  function updatePianoAndFingerGuide(rhActive, lhActive, rhNext, lhNext, rhActiveEv = null, lhActiveEv = null) {
     const activeNames = [];
     const activeRhFingers = new Map(); // finger -> keyName
     const activeLhFingers = new Map();
@@ -3736,18 +4202,24 @@
     rhNext.forEach((f, midi) => { if (!activeRhFingers.has(f)) nextRhFingers.set(f, midiToDisplayName(midi)); });
     lhNext.forEach((f, midi) => { if (!activeLhFingers.has(f)) nextLhFingers.set(f, midiToDisplayName(midi)); });
 
-    // 1. Update Piano Keys + On-Key Circular Finger Badges
+    const pedalInfo = evalPedalAtBeat(playheadBeat);
+    const pedalSustained = computePedalSustainedMidis(pedalInfo, rhActive, lhActive);
+    updatePedalVisualUI(pedalInfo);
+
+    // 1. Update Piano Keys + On-Key Circular Finger Badges + Sustain-Pedal Resonance Glow
     keyElems.forEach(({ el: keyEl, badge }, midi) => {
       const rF = rhActive.get(midi);
       const lF = lhActive.get(midi);
       const nrF = fingerGuideOn ? rhNext.get(midi) : undefined;
       const nlF = fingerGuideOn ? lhNext.get(midi) : undefined;
+      const isPedSust = !rF && !lF && pedalSustained.has(midi);
 
-      keyEl.classList.toggle('active-both', Boolean(rF && lF));
-      keyEl.classList.toggle('active-rh',   Boolean(rF && !lF));
-      keyEl.classList.toggle('active-lh',   Boolean(lF && !rF));
-      keyEl.classList.toggle('next-rh',     Boolean(!rF && !lF && nrF));
-      keyEl.classList.toggle('next-lh',     Boolean(!rF && !lF && !nrF && nlF));
+      keyEl.classList.toggle('active-both',   Boolean(rF && lF));
+      keyEl.classList.toggle('active-rh',     Boolean(rF && !lF));
+      keyEl.classList.toggle('active-lh',     Boolean(lF && !rF));
+      keyEl.classList.toggle('pedal-sustain', isPedSust);
+      keyEl.classList.toggle('next-rh',       Boolean(!rF && !lF && nrF));
+      keyEl.classList.toggle('next-lh',       Boolean(!rF && !lF && !nrF && nlF));
 
       badge.className = 'key-finger';
       if (rF && lF) {
@@ -3828,6 +4300,18 @@
     const nextHtml = buildPills(lhNext, rhNext, true);
     nextRow.innerHTML = `<span class="finger-row-tag tag-next">下一音预备</span>` +
       (nextHtml || `<span style="color:#78716c">—</span>`);
+
+    // 4. Sync Live Biomechanical Hand Animation + Playing Technique Strip (when enabled)
+    if (handAnimator && handAnimOn) {
+      handAnimator.updateMusicalState({
+        rhActive, lhActive, rhNext, lhNext,
+        rhActiveEv, lhActiveEv,
+        measure: SCORE ? getMeasureAtBeat(playheadBeat) : null,
+        beat: playheadBeat,
+        handMode: audioState.handMode,
+        isPlaying,
+      });
+    }
   }
 
   /* =========================================================================
@@ -3844,8 +4328,13 @@
       btn.title = `${sec.name}: 第 ${sec.startBar}–${sec.endBar} 小节`;
       btn.addEventListener('click', () => {
         jumpToBar(sec.startBar);
-        const anchor = document.getElementById('sec-anchor-' + sec.id);
-        if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const geom = measureGeometry.get(sec.startBar);
+        if (geom && geom.systemEl) {
+          scrollSystemIntoSafeZone(geom.systemEl, true, true);
+        } else {
+          const anchor = document.getElementById('sec-anchor-' + sec.id);
+          if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       });
       bar.appendChild(btn);
     });
@@ -4087,14 +4576,72 @@
       seekToBeat(m.barStartBeat, isPlaying);
     });
 
-    // ---- Finger Guide & Piano Dock Controls ----
+    // ---- Finger Guide, Hand Animation & Piano Dock Controls ----
+    const dock = document.getElementById('pianoDock');
     const btnFG = document.getElementById('btnToggleFingerGuide');
+    const btnHA = document.getElementById('btnToggleHandAnim');
+    const opWrap = document.getElementById('handOpacityWrap');
+    const opSlider = document.getElementById('handOpacitySlider');
+    const opVal = document.getElementById('handOpacityVal');
+
+    if (handAnimator) {
+      handAnimator.init({
+        canvas: document.getElementById('handOverlayCanvas'),
+        pianoKeysEl: document.getElementById('pianoKeys'),
+        stageEl: document.getElementById('pianoStage'),
+        onOpacityChange: (pct) => {
+          opSlider.value = String(pct);
+          opVal.textContent = pct + '%';
+        },
+      });
+    }
+
+    const syncDockModeUI = () => {
+      dock.classList.toggle('hand-anim-mode', handAnimOn);
+      document.body.classList.toggle('hand-anim-on', handAnimOn);
+      btnHA.classList.toggle('active', handAnimOn);
+      btnHA.textContent = handAnimOn ? '🙌 手部动画: 开' : '🙌 手部动画';
+      opWrap.classList.toggle('hidden', !handAnimOn);
+      document.getElementById('handTechStrip').classList.toggle('hidden', !handAnimOn);
+      document.getElementById('fingerGuideStrip').classList.toggle('hidden', handAnimOn || !fingerGuideOn);
+      document.body.classList.toggle('finger-guide-off', !handAnimOn && !fingerGuideOn);
+    };
+
+    btnHA.addEventListener('click', () => {
+      handAnimOn = !handAnimOn;
+      if (handAnimOn && dock.classList.contains('collapsed')) {
+        dock.classList.remove('collapsed');
+        document.getElementById('btnToggleDock').textContent = '收起键盘 ▾';
+      }
+      syncDockModeUI();
+      if (handAnimator) {
+        handAnimator.setEnabled(handAnimOn);
+        if (handAnimOn) {
+          requestAnimationFrame(() => {
+            updatePlaybackUI(isPlaying ? getBeatNow() : playheadBeat);
+            // Immediately ensure the active score system (including LH jianpu) is not occluded by the expanded hand dock!
+            const curBar = lastHighlightedBar > 0 ? lastHighlightedBar : (SCORE ? getMeasureAtBeat(playheadBeat).bar : 1);
+            const geom = measureGeometry.get(curBar);
+            if (geom && geom.systemEl) scrollSystemIntoSafeZone(geom.systemEl, false, true);
+          });
+        }
+      }
+    });
+
+    opSlider.addEventListener('input', () => {
+      const pct = Number(opSlider.value);
+      opVal.textContent = pct + '%';
+      if (handAnimator) handAnimator.setOpacity(pct);
+    });
+
     btnFG.addEventListener('click', () => {
       fingerGuideOn = !fingerGuideOn;
       btnFG.classList.toggle('active', fingerGuideOn);
       btnFG.textContent = fingerGuideOn ? '🖐 指法指导: 开' : '🖐 指法指导: 关';
-      document.getElementById('fingerGuideStrip').classList.toggle('hidden', !fingerGuideOn);
-      document.body.classList.toggle('finger-guide-off', !fingerGuideOn);
+      if (fingerGuideOn && handAnimOn) {
+        // If user explicitly toggles standard finger guide strip back on while in hand mode, keep hand mode independent unless they turn hand mode off
+      }
+      syncDockModeUI();
       updatePlaybackUI(isPlaying ? getBeatNow() : playheadBeat);
     });
 
@@ -4105,20 +4652,55 @@
       btnSF.textContent = on ? '谱面标指法: 开' : '谱面标指法';
     });
 
-    const dock = document.getElementById('pianoDock');
     const btnDock = document.getElementById('btnToggleDock');
     btnDock.addEventListener('click', () => {
       const collapsed = dock.classList.toggle('collapsed');
       btnDock.textContent = collapsed ? '展开键盘 ▴' : '收起键盘 ▾';
     });
 
+    // ---- Sustain Pedal Controls (Auto toggle + Interactive 3D Brass Pedal + Shift key) ----
+    const btnPedal = document.getElementById('btnTogglePedal');
+    try {
+      const savedPedal = localStorage.getItem('piano_sustain_pedal_mode');
+      if (savedPedal === 'off' || savedPedal === 'auto') audioState.pedalMode = savedPedal;
+    } catch (_) {}
+    if (btnPedal) {
+      btnPedal.addEventListener('click', () => {
+        audioState.pedalMode = (audioState.pedalMode === 'auto') ? 'off' : 'auto';
+        try { localStorage.setItem('piano_sustain_pedal_mode', audioState.pedalMode); } catch (_) {}
+        if (audioState.pedalMode === 'off' && !manualPedalDown) releaseManualPedalVoices();
+        updatePlaybackUI(isPlaying ? getBeatNow() : playheadBeat);
+      });
+    }
+
+    const setManualPedal = (down) => {
+      if (manualPedalDown === down) return;
+      manualPedalDown = down;
+      if (!down) releaseManualPedalVoices();
+      updatePlaybackUI(isPlaying ? getBeatNow() : playheadBeat);
+    };
+
+    const pedalHud = document.getElementById('sustainPedalHud');
+    if (pedalHud) {
+      pedalHud.addEventListener('mousedown', (e) => { e.preventDefault(); setManualPedal(true); });
+      window.addEventListener('mouseup', () => { if (manualPedalDown) setManualPedal(false); });
+      pedalHud.addEventListener('touchstart', (e) => { e.preventDefault(); setManualPedal(true); }, { passive: false });
+      pedalHud.addEventListener('touchend', () => setManualPedal(false));
+      pedalHud.addEventListener('touchcancel', () => setManualPedal(false));
+    }
+
     // Keyboard shortcuts (active only when in player view)
     document.addEventListener('keydown', (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
       if (document.body.classList.contains('in-home')) return;
+      if (e.key === 'Shift') { setManualPedal(true); return; }
       if (e.code === 'Space') { e.preventDefault(); isPlaying ? pausePlayback() : startPlayback(); }
       else if (e.code === 'Escape') { stopPlayback(); }
     });
+    document.addEventListener('keyup', (e) => {
+      if (e.key === 'Shift') setManualPedal(false);
+    });
+    window.addEventListener('blur', () => { if (manualPedalDown) setManualPedal(false); });
   }
 
   // Boot Site
