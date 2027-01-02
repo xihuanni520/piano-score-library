@@ -1,8 +1,9 @@
-const CACHE_NAME = 'piano-score-library-v2.1.0';
+const CACHE_NAME = 'piano-score-library-v2.2.0';
 const CORE_ASSETS = [
   './',
   './index.html',
   './hand_animation.js',
+  './midi_bluetooth.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

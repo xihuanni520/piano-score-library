@@ -9,13 +9,13 @@ on:
       release_tag:
         description: 'Release version tag (e.g. v2.1.0)'
         required: false
-        default: 'v2.1.0'
+        default: 'v2.2.0'
 
 permissions:
   contents: write
 
 env:
-  APP_VERSION: '2.1.0'
+  APP_VERSION: '2.2.0'
 
 jobs:
   # ===========================================================================
@@ -214,21 +214,27 @@ jobs:
         run: |
           TAG="${GITHUB_REF_NAME}"
           if [[ "$GITHUB_REF_TYPE" != "tag" ]]; then
-            TAG="${{ github.event.inputs.release_tag || 'v2.1.0' }}"
+            TAG="${{ github.event.inputs.release_tag || 'v2.2.0' }}"
           fi
           cat << 'EOF' > release-notes.md
-          # 🎹 我的钢琴谱库 — 跨平台客户端安装包（内置 800 首离线钢琴谱）
+          # 🎹 我的钢琴谱库 v2.2.0 — 跨平台客户端安装包（内置 800 首离线钢琴谱）
 
           内置全部 **800 首真实钢琴曲谱**，完全免费开源、无需联网即可离线打开练琴！
-          包含 **透明 3D 仿生双手（透明度 15%–100% 可调）**、**13 度超手距自动滚奏**、**真实声学 3D 黄铜延音踏板** 与 **打印 / 导出 PDF 可选谱面标注指法（五线谱 1–5 + 简谱 ①–⑤）**。
+
+          ## ✨ v2.2.0 重磅新增
+          - **🎹 6 种钢琴音色 + 3 种空间混响**：音乐会大钢琴、温暖立式钢琴、明亮流行钢琴、柔和毛毡钢琴、经典电钢琴（Rhodes）、晶莹八音盒，搭配大厅 / 录音室 / 干声混响实时切换。
+          - **🔵 蓝牙 BLE-MIDI & USB 电钢琴连接**：支持 Yamaha / Roland / Casio / Kawai / Korg / The ONE / Donner 等标准蓝牙电钢琴与 USB MIDI，实时同步落键、物理延音踏板（CC64）、双向输出及 **🎯 跟弹纠错模式（弹对才走谱）**！
+          - **📱 iPad & 移动端全面优化**：安卓客户端内置原生蓝牙 BLE-MIDI 引擎、多指触控弹琴与系统打印导出 PDF；iPad 可用 Safari「添加到主屏幕」作为全屏离线 App 使用（iPad 直连蓝牙电钢琴推荐使用免费浏览器 Bluefy 打开网页版）。
+          - **延续全部 2.0 特性**：透明 3D 仿生双手（15%–100% 透明度）、13 度自动滚奏、3D 黄铜延音踏板、打印/导出 PDF 可选谱面标注指法（五线谱 1–5 + 简谱 ①–⑤）。
 
           ## 📦 按设备下载安装包
 
           | 平台 | 文件 | 说明 |
           | :--- | :--- | :--- |
-          | **Windows (10/11 64位)** | `PianoScoreLibrary-v2.1.0-Windows-x64-Setup.exe`（或 `.msi`） | 双击中文向导一键安装，首次运行若遇 SmartScreen 提示点「更多信息 → 仍要运行」 |
-          | **macOS (M1–M4 & Intel 通用)** | `PianoScoreLibrary-v2.1.0-macOS-Universal.dmg` | 拖入「应用程序」即可；开源未公证软件首次打开请 **右键图标 → 打开**（或在「系统设置 → 隐私与安全性」点「仍要打开」） |
-          | **Android 安卓手机/平板** | `PianoScoreLibrary-v2.1.0-Android.apk` | 传至手机点击安装（允许安装未知应用），支持多指触控弹琴、横屏沉浸练琴、触控踩延音踏板与系统打印导出 PDF |
+          | **Windows (10/11 64位)** | `PianoScoreLibrary-v2.2.0-Windows-x64-Setup.exe`（或 `.msi`） | 双击中文向导一键安装，首次运行若遇 SmartScreen 提示点「更多信息 → 仍要运行」 |
+          | **macOS (M1–M4 & Intel 通用)** | `PianoScoreLibrary-v2.2.0-macOS-Universal.dmg` | 拖入「应用程序」即可；开源未公证软件首次打开请 **右键图标 → 打开**（或在「系统设置 → 隐私与安全性」点「仍要打开」） |
+          | **Android 安卓手机/平板** | `PianoScoreLibrary-v2.2.0-Android.apk` | 传至手机点击安装，内置**原生蓝牙 BLE-MIDI 直连电钢琴**、多指触控、横屏沉浸练琴与系统打印 PDF |
+          | **iPad / iPhone** | 浏览器打开在线版 → 分享 → 添加到主屏幕 | 免越狱全屏离线 PWA；iPad 蓝牙直连电钢琴可用免费浏览器 Bluefy 打开本站 |
 
           🌐 **免安装在线版（支持浏览器 PWA 添加到主屏幕）**：https://xihuanni520.github.io/piano-score-library/
           EOF

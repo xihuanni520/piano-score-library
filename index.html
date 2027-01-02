@@ -539,17 +539,17 @@
   .slider-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     background: #f5f0e4;
     border: 1px solid #e4dbc9;
     border-radius: 8px;
-    padding: 3px 9px;
+    padding: 3px 7px;
     height: 32px;
     font-size: 12px;
     color: var(--ink-muted);
   }
   .slider-pill label { font-weight: 600; white-space: nowrap; }
-  .slider-pill input[type="range"] { width: 68px; accent-color: var(--accent); cursor: pointer; }
+  .slider-pill input[type="range"] { width: 54px; accent-color: var(--accent); cursor: pointer; }
   .slider-pill.rh-slider input[type="range"] { accent-color: var(--rh); }
   .slider-pill.lh-slider input[type="range"] { accent-color: var(--lh); }
   .slider-val { min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); }
@@ -1017,6 +1017,173 @@
   .piano-dock.hand-anim-mode .black-key.active-rh {
     background: linear-gradient(180deg, #93c5fd 0%, #4f46e5 100%);
   }
+  /* Live Bluetooth / USB Digital Piano MIDI Key Highlights */
+  .white-key.midi-pressed {
+    background: linear-gradient(180deg, #a7f3d0 0%, #10b981 100%) !important;
+    box-shadow: inset 0 0 0 2px #047857, 0 0 14px rgba(16, 185, 129, 0.72) !important;
+    transform: translateY(2px);
+  }
+  .black-key.midi-pressed {
+    background: linear-gradient(180deg, #34d399 0%, #059669 100%) !important;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.85) !important;
+    transform: translateY(2px);
+  }
+  .white-key.midi-wrong {
+    background: linear-gradient(180deg, #fecaca 0%, #ef4444 100%) !important;
+    box-shadow: inset 0 0 0 2px #b91c1c, 0 0 12px rgba(239, 68, 68, 0.75) !important;
+  }
+  .black-key.midi-wrong {
+    background: linear-gradient(180deg, #fca5a5 0%, #dc2626 100%) !important;
+  }
+  /* Timbre / Reverb Select Pill & Bluetooth MIDI Button */
+  .timbre-select {
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    outline: none;
+    padding-right: 2px;
+  }
+  .btn-midi {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-color: #cbd5e1;
+  }
+  .btn-midi.connected {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #065f46;
+    font-weight: 700;
+  }
+  .midi-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #94a3b8;
+    flex-shrink: 0;
+  }
+  .btn-midi.connected .midi-dot {
+    background: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28);
+  }
+  /* Wait-Mode Live Practice Strip inside Piano Dock */
+  .midi-wait-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 5px 14px;
+    background: linear-gradient(90deg, rgba(6, 78, 59, 0.88), rgba(15, 23, 42, 0.92));
+    border-bottom: 1px solid rgba(52, 211, 153, 0.45);
+    color: #d1fae5;
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  .midi-wait-banner.hidden { display: none; }
+  .midi-wait-notes {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .midi-note-chip {
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 11.5px;
+    background: rgba(251, 191, 36, 0.22);
+    border: 1px solid rgba(251, 191, 36, 0.65);
+    color: #fef08a;
+  }
+  .midi-note-chip.hit {
+    background: rgba(16, 185, 129, 0.35);
+    border-color: #34d399;
+    color: #a7f3d0;
+  }
+  .midi-wait-wrong {
+    color: #fca5a5;
+    font-weight: 700;
+  }
+  /* Bluetooth / MIDI Modal Styling */
+  .midi-status-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+  .midi-status-box.connected {
+    background: #ecfdf5;
+    border-color: #34d399;
+    color: #065f46;
+  }
+  .midi-action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .midi-dev-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+    max-height: 150px;
+    overflow-y: auto;
+  }
+  .midi-dev-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #d6cec0;
+    background: #fffdf9;
+    font-size: 12.5px;
+  }
+  .midi-monitor-bar {
+    font-size: 12px;
+    color: #334155;
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .midi-compat-note {
+    font-size: 11.5px;
+    color: #64748b;
+    line-height: 1.5;
+    background: #faf7f2;
+    border: 1px solid #e7e0d4;
+    border-radius: 8px;
+    padding: 8px 11px;
+    margin-top: 8px;
+  }
+  /* iPad & Touch Tap Ergonomics */
+  button, select, input[type="range"], label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (max-width: 1180px) and (pointer: coarse) {
+    .toolbar-row { gap: 6px; }
+    .ctrl-group { flex-wrap: wrap; gap: 6px; }
+    .slider-pill { padding: 4px 8px; }
+  }
   .extra-key-lbl { display: none; }
   .piano-dock.hand-anim-mode .extra-key-lbl { display: inline; }
   .black-key-lbl {
@@ -1324,6 +1491,9 @@
             <button class="seg-btn" data-view="jianpu">仅双手简谱</button>
             <button class="seg-btn" data-view="staff">仅五线谱</button>
           </div>
+          <button id="btnMidiModal" class="btn btn-midi" title="连接蓝牙或 USB 电钢琴（支持跟弹纠错、踏板同步）">
+            <span id="midiBtnDot" class="midi-dot"></span><span id="midiBtnLabel">🎹 蓝牙电钢琴</span>
+          </button>
           <button id="btnPrint" class="btn" title="打印或另存为 PDF">🖨 打印谱面</button>
         </div>
       </div>
@@ -1331,20 +1501,39 @@
       <div class="toolbar-row">
         <div class="ctrl-group">
           <div class="slider-pill rh-slider" title="独立调节右手音量">
-            <label style="color:var(--rh)">右手音量</label>
+            <label style="color:var(--rh)">右手</label>
             <input id="volRH" type="range" min="0" max="100" value="100">
             <span id="volRHVal" class="slider-val">100%</span>
           </div>
           <div class="slider-pill lh-slider" title="独立调节左手音量">
-            <label style="color:var(--lh)">左手音量</label>
+            <label style="color:var(--lh)">左手</label>
             <input id="volLH" type="range" min="0" max="100" value="88">
             <span id="volLHVal" class="slider-val">88%</span>
           </div>
           <div class="slider-pill" title="调节播放速度">
-            <label>速度 ♩=</label>
+            <label>♩=</label>
             <input id="bpmSlider" type="range" min="36" max="120" value="59">
             <span id="bpmVal" class="slider-val">59</span>
             <button id="btnBpmReset" style="border:none;background:transparent;color:var(--accent);font-size:11px;font-weight:700;cursor:pointer;padding:0 2px;" title="恢复原速">原速</button>
+          </div>
+          <div class="slider-pill" title="切换钢琴音色（实时生效并自动保存）">
+            <label>音色</label>
+            <select id="timbreSelect" class="timbre-select" aria-label="选择钢琴音色">
+              <option value="grand">🎹 音乐会大钢琴</option>
+              <option value="upright">🏠 温暖立式钢琴</option>
+              <option value="bright">✨ 明亮流行钢琴</option>
+              <option value="felt">🌙 柔和毛毡钢琴</option>
+              <option value="epiano">⚡ 经典电钢琴</option>
+              <option value="musicbox">🎼 晶莹八音盒</option>
+            </select>
+          </div>
+          <div class="slider-pill" title="调节空间混响效果">
+            <label>空间</label>
+            <select id="reverbSelect" class="timbre-select" aria-label="选择混响空间">
+              <option value="hall">大厅</option>
+              <option value="studio">录音室</option>
+              <option value="dry">干声</option>
+            </select>
           </div>
         </div>
 
@@ -1426,6 +1615,20 @@
         <button id="btnToggleFingerGuide" class="dock-toggle-btn active" title="显示/隐藏十指可视化按键指导">🖐 指法指导: 开</button>
         <button id="btnToggleScoreFingers" class="dock-toggle-btn" title="在五线谱音符旁显示推荐指法数字 1–5">谱面标指法</button>
         <button id="btnToggleDock" class="dock-toggle-btn">收起键盘 ▾</button>
+      </div>
+    </div>
+
+    <!-- Live MIDI Wait-Mode Banner (visible when Wait-Mode跟弹 is ON) -->
+    <div id="midiWaitBanner" class="midi-wait-banner hidden">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-weight:800;color:#6ee7b7;">🎯 跟弹等待模式</span>
+        <span id="midiWaitPrompt">点击「播放」后，按提示在电钢琴上弹奏对应琴键即可走谱</span>
+        <span id="midiWaitNotes" class="midi-wait-notes"></span>
+        <span id="midiWaitWrong" class="midi-wait-wrong"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span id="midiWaitScore" style="color:#a7f3d0;font-weight:700;">已弹对 0 拍</span>
+        <button id="btnExitWaitMode" class="dock-toggle-btn" style="padding:2px 8px;font-size:11px;">关闭跟弹</button>
       </div>
     </div>
 
@@ -1698,6 +1901,73 @@
   </div>
 </div>
 
+<!-- ===== Bluetooth BLE-MIDI & USB Digital Piano Connection Modal ===== -->
+<div id="midiModal" class="modal-backdrop hidden">
+  <div class="modal-card" style="max-width:500px">
+    <div class="modal-header">
+      <h3>🎹 蓝牙 / USB 电钢琴连接</h3>
+      <button id="btnCloseMidi" class="modal-close">✕</button>
+    </div>
+
+    <div id="midiStatusBox" class="midi-status-box">
+      <div>
+        <strong id="midiStatusTitle">尚未连接电钢琴</strong>
+        <div id="midiStatusSub" style="font-size:12px;color:#64748b;margin-top:2px;">支持 Yamaha、Roland、Casio、Kawai、Korg、The ONE、Donner 等标准蓝牙 BLE-MIDI 或 USB MIDI 电钢琴</div>
+      </div>
+      <button id="btnMidiDisconnect" class="btn btn-stop hidden" style="padding:5px 10px;font-size:12px;white-space:nowrap;">断开</button>
+    </div>
+
+    <div class="midi-action-grid">
+      <button id="btnConnectBle" class="btn btn-primary" style="justify-content:center;font-weight:700;">🔵 蓝牙直连电钢琴</button>
+      <button id="btnConnectUsbMidi" class="btn" style="justify-content:center;font-weight:700;">🔌 识别 USB / 系统 MIDI</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:-4px 0 10px;font-size:11.5px;color:#64748b;">
+      <button id="btnConnectBleAll" style="border:none;background:transparent;color:#2563eb;cursor:pointer;font-size:11.5px;text-decoration:underline;padding:0;">搜不到设备？扫描附近全部蓝牙设备</button>
+      <button id="btnMidiSimTest" style="border:none;background:transparent;color:#b45309;cursor:pointer;font-size:11.5px;text-decoration:underline;padding:0;">无琴试体验（模拟测试）</button>
+    </div>
+
+    <div id="midiDeviceList" class="midi-dev-list hidden"></div>
+
+    <div class="midi-monitor-bar">
+      <span id="midiMonitorText">等待电钢琴按键输入...</span>
+      <span id="midiPedalMonitor" style="font-weight:700;color:#b45309;">踏板：抬起</span>
+    </div>
+
+    <label id="midiWaitCard" class="print-opt-card" for="chkMidiWaitMode">
+      <input id="chkMidiWaitMode" type="checkbox">
+      <div>
+        <div class="print-opt-title">🎯 跟弹纠错模式（弹对才走谱）<span class="print-opt-badge">练琴神器</span></div>
+        <div class="print-opt-desc">播放时自动停在当前音符/和弦，等待你在电钢琴上弹对对应琴键后再走下一拍（支持搭配「仅听右手 / 仅听左手」单手跟弹）。</div>
+      </div>
+    </label>
+
+    <label id="midiMuteCard" class="print-opt-card" for="chkMidiMuteLocal">
+      <input id="chkMidiMuteLocal" type="checkbox">
+      <div>
+        <div class="print-opt-title">🔇 仅由电钢琴自身发声（静音按键回声）</div>
+        <div class="print-opt-desc">当电钢琴自带扬声器开启时勾选，避免本地再叠一层钢琴声造成回音。</div>
+      </div>
+    </label>
+
+    <label id="midiOutCard" class="print-opt-card" for="chkMidiSendOut">
+      <input id="chkMidiSendOut" type="checkbox">
+      <div>
+        <div class="print-opt-title">📤 双向输出：播放时驱动电钢琴发声 / 亮灯</div>
+        <div class="print-opt-desc">自动播放乐谱时将音符与踏板 MIDI 信号实时发送至已连接的电钢琴。</div>
+      </div>
+    </label>
+
+    <div class="midi-compat-note">
+      <strong>多端连接说明：</strong>
+      安卓客户端 / Chrome / Edge 支持<strong>蓝牙直连与 USB MIDI</strong>；macOS 可在「音频 MIDI 设置」配对蓝牙 MIDI 后接入；<strong>iPad</strong> 推荐使用 Safari「添加到主屏幕」离线练琴，如需在 iPad 上直连蓝牙电钢琴可用免费浏览器 <strong>Bluefy</strong> 打开本站。
+    </div>
+
+    <div class="modal-footer">
+      <button id="btnDoneMidi" class="btn btn-primary">完成</button>
+    </div>
+  </div>
+</div>
+
 <!-- Load Built-in Modular Songs (works offline on file:/// without CORS issues!) -->
 <script src="songs/leihai.js"></script>
 <script src="songs/kokoronashi.js"></script>
@@ -1826,6 +2096,7 @@
 <script src="songs/canon_in_d.js"></script>
 <!-- 仿真 3D 恒定骨长手部动画引擎（纯本地离线） -->
 <script src="hand_animation.js"></script>
+<script src="midi_bluetooth.js"></script>
 
 <script>
 (() => {
@@ -3629,15 +3900,105 @@
   }
 
   /* =========================================================================
-   * 9. WEB AUDIO GRAND PIANO SYNTHESIZER (SEPARATE RH / LH BUSES)
+   * 9. WEB AUDIO MULTI-TIMBRE PIANO SYNTHESIZER (6 TIMBRES + 3 REVERB SPACES)
    * ========================================================================= */
   let audioCtx = null;
   let rhGain = null;
   let lhGain = null;
   let metroGain = null;
+  let dryGainNode = null;
+  let wetGainNode = null;
   let activeOscillators = [];
 
-  const audioState = { handMode: 'both', rhVol: 1.0, lhVol: 0.88, metroOn: false, pedalMode: 'auto' };
+  const PIANO_TIMBRES = {
+    grand: {
+      name: '音乐会大钢琴',
+      attack: 0.009, brightBase: 3.5, brightVel: 5.8, mellowMul: 2.0, q: 0.65,
+      gainScale: 1.0, sustainScale: 1.0, hammerGain: 0.12, hammerFreqMul: 2.2, tremolo: 0,
+      partials: [
+        { mult: 1.0,    detune: -1.0, amp: 0.56, type: 'triangle' },
+        { mult: 1.0,    detune:  1.0, amp: 0.42, type: 'sine' },
+        { mult: 2.0004, detune:  0.4, amp: 0.26, type: 'sine' },
+        { mult: 3.0012, detune: -0.4, amp: 0.10, type: 'sine' },
+        { mult: 4.0025, detune:  0.0, amp: 0.045, type: 'sine' }
+      ],
+    },
+    upright: {
+      name: '温暖立式钢琴',
+      attack: 0.011, brightBase: 2.6, brightVel: 4.2, mellowMul: 1.65, q: 0.85,
+      gainScale: 1.04, sustainScale: 0.92, hammerGain: 0.15, hammerFreqMul: 1.7, tremolo: 0,
+      partials: [
+        { mult: 1.0,    detune: -2.4, amp: 0.52, type: 'triangle' },
+        { mult: 1.0,    detune:  2.2, amp: 0.46, type: 'sine' },
+        { mult: 2.0012, detune:  1.1, amp: 0.30, type: 'sine' },
+        { mult: 3.0030, detune: -0.8, amp: 0.08, type: 'sine' }
+      ],
+    },
+    bright: {
+      name: '明亮流行钢琴',
+      attack: 0.005, brightBase: 5.2, brightVel: 7.4, mellowMul: 2.8, q: 0.95,
+      gainScale: 0.94, sustainScale: 0.95, hammerGain: 0.18, hammerFreqMul: 3.1, tremolo: 0,
+      partials: [
+        { mult: 1.0,    detune: -0.8, amp: 0.48, type: 'sawtooth' },
+        { mult: 1.0,    detune:  0.8, amp: 0.44, type: 'triangle' },
+        { mult: 2.0005, detune:  0.3, amp: 0.34, type: 'sine' },
+        { mult: 3.0015, detune: -0.3, amp: 0.18, type: 'sine' },
+        { mult: 4.0030, detune:  0.5, amp: 0.10, type: 'sine' },
+        { mult: 5.0055, detune:  0.0, amp: 0.05, type: 'sine' }
+      ],
+    },
+    felt: {
+      name: '柔和毛毡钢琴',
+      attack: 0.022, brightBase: 1.7, brightVel: 2.1, mellowMul: 1.25, q: 0.50,
+      gainScale: 1.10, sustainScale: 1.18, hammerGain: 0.05, hammerFreqMul: 1.1, tremolo: 0,
+      partials: [
+        { mult: 1.0,    detune: -1.6, amp: 0.68, type: 'sine' },
+        { mult: 1.0,    detune:  1.6, amp: 0.36, type: 'triangle' },
+        { mult: 2.0006, detune:  0.0, amp: 0.12, type: 'sine' },
+        { mult: 3.0015, detune:  0.0, amp: 0.03, type: 'sine' }
+      ],
+    },
+    epiano: {
+      name: '经典电钢琴',
+      attack: 0.006, brightBase: 4.0, brightVel: 4.8, mellowMul: 2.2, q: 1.1,
+      gainScale: 0.96, sustainScale: 1.25, hammerGain: 0.06, hammerFreqMul: 3.5, tremolo: 4.8,
+      partials: [
+        { mult: 1.0,    detune:  0.0, amp: 0.66, type: 'sine' },
+        { mult: 2.0,    detune:  0.5, amp: 0.24, type: 'sine' },
+        { mult: 3.0,    detune: -0.5, amp: 0.12, type: 'triangle' },
+        { mult: 7.02,   detune:  0.0, amp: 0.09, type: 'sine' }
+      ],
+    },
+    musicbox: {
+      name: '晶莹八音盒',
+      attack: 0.003, brightBase: 7.5, brightVel: 6.0, mellowMul: 4.5, q: 1.4,
+      gainScale: 0.84, sustainScale: 1.35, hammerGain: 0.14, hammerFreqMul: 4.8, tremolo: 0,
+      partials: [
+        { mult: 1.0,    detune:  0.0, amp: 0.62, type: 'sine' },
+        { mult: 2.0,    detune:  0.8, amp: 0.26, type: 'sine' },
+        { mult: 4.02,   detune:  0.0, amp: 0.16, type: 'sine' },
+        { mult: 6.27,   detune:  0.0, amp: 0.09, type: 'sine' }
+      ],
+    },
+  };
+
+  const REVERB_PRESETS = {
+    hall:   { dry: 0.80, wet: 0.30 },
+    studio: { dry: 0.88, wet: 0.14 },
+    dry:    { dry: 0.96, wet: 0.02 },
+  };
+
+  const audioState = {
+    handMode: 'both', rhVol: 1.0, lhVol: 0.88, metroOn: false, pedalMode: 'auto',
+    timbre: 'grand', reverb: 'hall'
+  };
+  try {
+    const st = localStorage.getItem('piano_sound_timbre');
+    if (st && PIANO_TIMBRES[st]) audioState.timbre = st;
+    const sr = localStorage.getItem('piano_sound_reverb');
+    if (sr && REVERB_PRESETS[sr]) audioState.reverb = sr;
+  } catch (_) {}
+
   let manualPedalDown = false;
   let manualSustainedVoices = [];
   const manualSustainedMidis = new Set();
@@ -3720,8 +4081,9 @@
       comp.threshold.value = -14; comp.knee.value = 18; comp.ratio.value = 3.6;
       comp.attack.value = 0.005; comp.release.value = 0.2;
 
-      const dry = audioCtx.createGain(); dry.gain.value = 0.82;
-      const wet = audioCtx.createGain(); wet.gain.value = 0.28;
+      const rv = REVERB_PRESETS[audioState.reverb] || REVERB_PRESETS.hall;
+      dryGainNode = audioCtx.createGain(); dryGainNode.gain.value = rv.dry;
+      wetGainNode = audioCtx.createGain(); wetGainNode.gain.value = rv.wet;
       const reverb = createConcertReverb(audioCtx);
 
       rhGain = audioCtx.createGain();
@@ -3729,12 +4091,20 @@
       metroGain = audioCtx.createGain(); metroGain.gain.value = 0.35;
 
       rhGain.connect(comp); lhGain.connect(comp);
-      comp.connect(dry); comp.connect(reverb); reverb.connect(wet);
-      dry.connect(audioCtx.destination); wet.connect(audioCtx.destination);
+      comp.connect(dryGainNode); comp.connect(reverb); reverb.connect(wetGainNode);
+      dryGainNode.connect(audioCtx.destination); wetGainNode.connect(audioCtx.destination);
       metroGain.connect(audioCtx.destination);
       applyHandGains(true);
     }
     if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function applyReverbPreset() {
+    if (!audioCtx || !dryGainNode || !wetGainNode) return;
+    const rv = REVERB_PRESETS[audioState.reverb] || REVERB_PRESETS.hall;
+    const now = audioCtx.currentTime;
+    dryGainNode.gain.setTargetAtTime(rv.dry, now, 0.04);
+    wetGainNode.gain.setTargetAtTime(rv.wet, now, 0.04);
   }
 
   function applyHandGains(immediate = false) {
@@ -3755,22 +4125,22 @@
     ensureAudio();
     const bus = hand === 'lh' ? lhGain : rhGain;
     const freq = midiToFreq(midi);
+    const preset = PIANO_TIMBRES[audioState.timbre] || PIANO_TIMBRES.grand;
 
     const highSoftener = midi > 84 ? Math.max(0.55, 1 - (midi - 84) * 0.038) : 1.0;
     const pedalActive = (pedalReleaseTime !== null) || (isManual && manualPedalDown);
     let totalDur;
     let damperCutTime = null;
     if (isManual && manualPedalDown) {
-      totalDur = Math.max(durSec, 3.4);
+      totalDur = Math.max(durSec, 3.4 * preset.sustainScale);
     } else if (pedalReleaseTime !== null && pedalReleaseTime > startTime + durSec) {
-      const heldDur = Math.min(3.6, pedalReleaseTime - startTime);
+      const heldDur = Math.min(3.8, pedalReleaseTime - startTime);
       damperCutTime = startTime + heldDur;
       totalDur = heldDur + 0.14;
     } else if (audioState.pedalMode === 'off' && !manualPedalDown) {
-      // Crisp dry piano damping when pedal is explicitly OFF
-      totalDur = durSec + 0.22;
+      totalDur = durSec + 0.22 * preset.sustainScale;
     } else {
-      const sustainTail = hand === 'lh' ? Math.min(1.45, Math.max(0.65, durSec * 1.4)) : Math.min(1.15, Math.max(0.42, durSec * 0.8));
+      const sustainTail = (hand === 'lh' ? Math.min(1.45, Math.max(0.65, durSec * 1.4)) : Math.min(1.15, Math.max(0.42, durSec * 0.8))) * preset.sustainScale;
       totalDur = durSec + sustainTail;
     }
     const stopTime = startTime + totalDur + 0.05;
@@ -3778,11 +4148,11 @@
     const noteOut = audioCtx.createGain();
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'lowpass';
-    const brightPeak = Math.min(11000, freq * (3.5 + velocity * 5.8));
-    const mellowEnd  = Math.max(380, freq * (pedalActive ? 2.4 : 1.9));
+    const brightPeak = Math.min(12000, freq * (preset.brightBase + velocity * preset.brightVel));
+    const mellowEnd  = Math.max(320, freq * (pedalActive ? preset.mellowMul * 1.2 : preset.mellowMul));
     filter.frequency.setValueAtTime(brightPeak, startTime);
     filter.frequency.exponentialRampToValueAtTime(mellowEnd, startTime + Math.min(2.2, totalDur));
-    filter.Q.value = 0.65;
+    filter.Q.value = preset.q;
 
     let destNode = bus;
     if (audioCtx.createStereoPanner) {
@@ -3795,11 +4165,10 @@
     filter.connect(noteOut);
     noteOut.connect(destNode);
 
-    const peakGain = (hand === 'lh' ? 0.155 : 0.195) * Math.max(0.25, velocity) * highSoftener;
+    const peakGain = (hand === 'lh' ? 0.155 : 0.195) * preset.gainScale * Math.max(0.25, velocity) * highSoftener;
     noteOut.gain.setValueAtTime(0.0001, startTime);
-    noteOut.gain.linearRampToValueAtTime(peakGain, startTime + 0.009);
+    noteOut.gain.linearRampToValueAtTime(peakGain, startTime + preset.attack);
     if (damperCutTime !== null) {
-      // Warm acoustic sustain while pedal is down, then clean felt-damper release right at * 换踏板!
       noteOut.gain.exponentialRampToValueAtTime(peakGain * 0.42, startTime + Math.min(0.45, totalDur * 0.35));
       noteOut.gain.exponentialRampToValueAtTime(Math.max(0.004, peakGain * 0.14), damperCutTime);
       noteOut.gain.exponentialRampToValueAtTime(0.0001, stopTime);
@@ -3808,16 +4177,20 @@
       noteOut.gain.exponentialRampToValueAtTime(0.0001, stopTime);
     }
 
-    const partials = [
-      { mult: 1.0,    detune: -1.0, amp: 0.56, type: 'triangle' },
-      { mult: 1.0,    detune:  1.0, amp: 0.42, type: 'sine' },
-      { mult: 2.0004, detune:  0.4, amp: 0.26, type: 'sine' },
-      { mult: 3.0012, detune: -0.4, amp: 0.10, type: 'sine' },
-      { mult: 4.0025, detune:  0.0, amp: 0.045, type: 'sine' }
-    ];
+    if (preset.tremolo > 0) {
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(preset.tremolo, startTime);
+      lfoGain.gain.setValueAtTime(peakGain * 0.14, startTime);
+      lfo.connect(lfoGain);
+      lfoGain.connect(noteOut.gain);
+      lfo.start(startTime);
+      lfo.stop(stopTime);
+    }
 
-    partials.forEach(p => {
-      if (freq * p.mult > 13500) return;
+    preset.partials.forEach(p => {
+      if (freq * p.mult > 14000) return;
       const osc = audioCtx.createOscillator();
       const g = audioCtx.createGain();
       osc.type = p.type;
@@ -3825,7 +4198,8 @@
       osc.detune.setValueAtTime(p.detune, startTime);
       g.gain.setValueAtTime(p.amp, startTime);
       if (p.mult > 1.5) {
-        g.gain.exponentialRampToValueAtTime(0.0008, startTime + Math.min(totalDur, 0.95 / p.mult + durSec * 0.5));
+        const decayFactor = p.mult >= 6 ? 0.32 : (0.95 / p.mult + durSec * 0.5);
+        g.gain.exponentialRampToValueAtTime(0.0008, startTime + Math.min(totalDur, decayFactor));
       }
       osc.connect(g);
       g.connect(filter);
@@ -3838,19 +4212,21 @@
     });
     if (isManual && manualPedalDown) manualSustainedMidis.add(midi);
 
-    const noiseLen = Math.floor(audioCtx.sampleRate * 0.015);
-    const noiseBuf = audioCtx.createBuffer(1, noiseLen, audioCtx.sampleRate);
-    const nd = noiseBuf.getChannelData(0);
-    for (let i = 0; i < noiseLen; i++) nd[i] = (Math.random() * 2 - 1) * (1 - i / noiseLen);
-    const noiseSrc = audioCtx.createBufferSource();
-    noiseSrc.buffer = noiseBuf;
-    const hFilter = audioCtx.createBiquadFilter();
-    hFilter.type = 'bandpass';
-    hFilter.frequency.value = Math.min(3400, freq * 2.2 + 380);
-    const hGain = audioCtx.createGain();
-    hGain.gain.value = peakGain * 0.12;
-    noiseSrc.connect(hFilter); hFilter.connect(hGain); hGain.connect(destNode);
-    noiseSrc.start(startTime);
+    if (preset.hammerGain > 0.01) {
+      const noiseLen = Math.floor(audioCtx.sampleRate * 0.015);
+      const noiseBuf = audioCtx.createBuffer(1, noiseLen, audioCtx.sampleRate);
+      const nd = noiseBuf.getChannelData(0);
+      for (let i = 0; i < noiseLen; i++) nd[i] = (Math.random() * 2 - 1) * (1 - i / noiseLen);
+      const noiseSrc = audioCtx.createBufferSource();
+      noiseSrc.buffer = noiseBuf;
+      const hFilter = audioCtx.createBiquadFilter();
+      hFilter.type = 'bandpass';
+      hFilter.frequency.value = Math.min(4800, freq * preset.hammerFreqMul + 380);
+      const hGain = audioCtx.createGain();
+      hGain.gain.value = peakGain * preset.hammerGain;
+      noiseSrc.connect(hFilter); hFilter.connect(hGain); hGain.connect(destNode);
+      noiseSrc.start(startTime);
+    }
   }
 
   function playMetronomeClick(time, isDownbeat) {
@@ -3924,6 +4300,17 @@
     const lookaheadSec = 0.14;
     const spb = secondsPerBeat();
     const nowBeat = getBeatNow();
+    // Wait-Mode (跟弹纠错): freeze playhead smoothly on incoming target beat until digital piano hits required notes!
+    if (window.__MIDI_BRIDGE) {
+      const gateBeat = window.__MIDI_BRIDGE.checkWaitGate(nowBeat, ALL_EVENTS, audioState.handMode);
+      if (gateBeat !== null) {
+        anchorBeat = gateBeat;
+        anchorAudioTime = audioCtx.currentTime;
+        playheadBeat = gateBeat;
+        nextSchedBeat = gateBeat + 0.031;
+        return;
+      }
+    }
     const horizonBeat = nowBeat + lookaheadSec / spb;
 
     const activeSec = getSectionForBar(getMeasureAtBeat(anchorBeat).bar);
@@ -3961,6 +4348,10 @@
         ev.pitches.forEach((p, pi) => {
           const velBoost = (ev.hand === 'rh' && pi === ev.pitches.length - 1) ? 1.05 : 0.86;
           playPianoNote(p.midi, startT + pi * rollStep, durSec, ev.vel * velBoost, ev.hand, pedalReleaseTime, false);
+          if (window.__MIDI_BRIDGE) {
+            const wantOut = (audioState.handMode === 'both') || (audioState.handMode === ev.hand);
+            if (wantOut) window.__MIDI_BRIDGE.sendNote(p.midi, ev.vel * velBoost, Math.max(120, durSec * 1000));
+          }
         });
       }
     }
@@ -3995,6 +4386,7 @@
     if (!SCORE) return;
     ensureAudio();
     if (playheadBeat >= SCORE.totalBeats - 0.05) playheadBeat = 0;
+    if (window.__MIDI_BRIDGE) window.__MIDI_BRIDGE.resetWaitState();
     isPlaying = true;
     anchorBeat = playheadBeat;
     anchorAudioTime = audioCtx.currentTime + 0.04;
@@ -4046,7 +4438,8 @@
     highlightCurrentMeasure(currentBar());
     if (wasPlaying || autoStart) {
       ensureAudio();
-      isPlaying = true;
+      if (window.__MIDI_BRIDGE) window.__MIDI_BRIDGE.resetWaitState();
+    isPlaying = true;
       anchorBeat = playheadBeat;
       anchorAudioTime = audioCtx.currentTime + 0.04;
       nextSchedBeat = playheadBeat;
@@ -4882,6 +5275,8 @@
 
     // Native Android Back-button integration (closes open modals first, then returns to song library)
     window.__handleNativeBack = function() {
+      const mm = document.getElementById('midiModal');
+      if (mm && !mm.classList.contains('hidden')) { mm.classList.add('hidden'); return true; }
       const pm = document.getElementById('printModal');
       if (pm && !pm.classList.contains('hidden')) { closePrintModal(false); return true; }
       const im = document.getElementById('importModal');
@@ -5020,6 +5415,181 @@
       pedalHud.addEventListener('touchstart', (e) => { e.preventDefault(); setManualPedal(true); }, { passive: false });
       pedalHud.addEventListener('touchend', () => setManualPedal(false));
       pedalHud.addEventListener('touchcancel', () => setManualPedal(false));
+    }
+
+    // ---- 6-Timbre Studio Piano Selector + 3-Space Reverb ----
+    const timbreSel = document.getElementById('timbreSelect');
+    const reverbSel = document.getElementById('reverbSelect');
+    if (timbreSel) {
+      timbreSel.value = audioState.timbre;
+      timbreSel.addEventListener('change', () => {
+        audioState.timbre = timbreSel.value;
+        try { localStorage.setItem('piano_sound_timbre', audioState.timbre); } catch (_) {}
+        if (!isPlaying) {
+          ensureAudio();
+          const t0 = audioCtx.currentTime + 0.02;
+          [60, 64, 67, 72].forEach((m, idx) => playPianoNote(m, t0 + idx * 0.085, 0.55, 0.78, 'rh', null, false));
+        }
+      });
+    }
+    if (reverbSel) {
+      reverbSel.value = audioState.reverb;
+      reverbSel.addEventListener('change', () => {
+        audioState.reverb = reverbSel.value;
+        try { localStorage.setItem('piano_sound_reverb', audioState.reverb); } catch (_) {}
+        ensureAudio();
+        applyReverbPreset();
+        if (!isPlaying) playPianoNote(67, audioCtx.currentTime + 0.02, 0.55, 0.75, 'rh', null, false);
+      });
+    }
+
+    // ---- iPad / iOS Safari First-Gesture AudioContext Auto-Unlock ----
+    const unlockAudioOnce = () => {
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    };
+    document.addEventListener('touchstart', unlockAudioOnce, { passive: true });
+    document.addEventListener('pointerdown', unlockAudioOnce, { passive: true });
+
+    // ---- Bluetooth BLE-MIDI & USB Digital Piano Controls ----
+    const midiBridge = window.__MIDI_BRIDGE;
+    const midiModal = document.getElementById('midiModal');
+    const btnMidiModal = document.getElementById('btnMidiModal');
+    const midiBtnLabel = document.getElementById('midiBtnLabel');
+    const midiStatusBox = document.getElementById('midiStatusBox');
+    const midiStatusTitle = document.getElementById('midiStatusTitle');
+    const midiStatusSub = document.getElementById('midiStatusSub');
+    const btnMidiDisconnect = document.getElementById('btnMidiDisconnect');
+    const midiDeviceList = document.getElementById('midiDeviceList');
+    const midiMonitorText = document.getElementById('midiMonitorText');
+    const midiPedalMonitor = document.getElementById('midiPedalMonitor');
+    const chkMidiWaitMode = document.getElementById('chkMidiWaitMode');
+    const chkMidiMuteLocal = document.getElementById('chkMidiMuteLocal');
+    const chkMidiSendOut = document.getElementById('chkMidiSendOut');
+    const midiWaitBanner = document.getElementById('midiWaitBanner');
+    const midiWaitPrompt = document.getElementById('midiWaitPrompt');
+    const midiWaitNotes = document.getElementById('midiWaitNotes');
+    const midiWaitWrong = document.getElementById('midiWaitWrong');
+    const midiWaitScore = document.getElementById('midiWaitScore');
+
+    const syncMidiUI = (snap, statusMsg) => {
+      if (!snap) return;
+      btnMidiModal.classList.toggle('connected', snap.connected);
+      midiBtnLabel.textContent = snap.connected
+        ? `🎹 ${snap.deviceName.slice(0, 12)}`
+        : (snap.waitMode ? '🎯 跟弹待机' : '🎹 蓝牙电钢琴');
+      midiStatusBox.classList.toggle('connected', snap.connected);
+      midiStatusTitle.textContent = snap.connected
+        ? `已连接：${snap.deviceName}`
+        : (snap.scanning ? '正在扫描附近蓝牙电钢琴...' : '尚未连接电钢琴');
+      if (statusMsg) midiStatusSub.textContent = statusMsg;
+      btnMidiDisconnect.classList.toggle('hidden', !snap.connected);
+      midiMonitorText.textContent = snap.lastEventText;
+      midiPedalMonitor.textContent = `踏板：${snap.pedalDown ? '踩下 (Ped.)' : '抬起'}`;
+
+      chkMidiWaitMode.checked = snap.waitMode;
+      chkMidiMuteLocal.checked = snap.muteLocalOnMidi;
+      chkMidiSendOut.checked = snap.sendMidiOut;
+      document.getElementById('midiWaitCard').classList.toggle('checked', snap.waitMode);
+      document.getElementById('midiMuteCard').classList.toggle('checked', snap.muteLocalOnMidi);
+      document.getElementById('midiOutCard').classList.toggle('checked', snap.sendMidiOut);
+
+      if (snap.androidDevices && snap.androidDevices.length > 0 && !snap.connected) {
+        midiDeviceList.classList.remove('hidden');
+        midiDeviceList.innerHTML = snap.androidDevices.map(d =>
+          `<div class="midi-dev-item"><span><strong>${d.name}</strong> <small style="color:#64748b">${d.address}</small></span><button class="btn btn-primary" style="padding:4px 10px;font-size:12px;" data-ble-addr="${d.address}" data-ble-name="${d.name}">连接</button></div>`
+        ).join('');
+        midiDeviceList.querySelectorAll('[data-ble-addr]').forEach(b => {
+          b.addEventListener('click', () => midiBridge.connectAndroidBleDevice(b.dataset.bleAddr, b.dataset.bleName));
+        });
+      } else {
+        midiDeviceList.classList.add('hidden');
+      }
+
+      const pressedSet = new Set(snap.pressedMidis || []);
+      keyElems.forEach(({ el: keyEl }, midi) => {
+        keyEl.classList.toggle('midi-pressed', pressedSet.has(midi));
+      });
+
+      midiWaitBanner.classList.toggle('hidden', !snap.waitMode);
+      if (snap.waitMode) {
+        midiWaitScore.textContent = `已弹对 ${snap.waitCompletedBeats} 拍`;
+        if (snap.waitRequired && snap.waitRequired.length > 0) {
+          midiWaitPrompt.textContent = '请在电钢琴上弹奏：';
+          const hitSet = new Set(snap.waitHit || []);
+          midiWaitNotes.innerHTML = snap.waitRequired.map(m =>
+            `<span class="midi-note-chip ${hitSet.has(m) ? 'hit' : ''}">${midiBridge.midiName(m)}${hitSet.has(m) ? ' ✓' : ''}</span>`
+          ).join('');
+        } else {
+          midiWaitPrompt.textContent = isPlaying ? '继续弹奏下一拍...' : '点击「播放」后按高亮琴键在电钢琴上跟弹';
+          midiWaitNotes.innerHTML = '';
+        }
+        midiWaitWrong.textContent = snap.waitWrongMidi !== null
+          ? `错音：${midiBridge.midiName(snap.waitWrongMidi)}`
+          : '';
+      }
+    };
+
+    if (midiBridge) {
+      midiBridge.init({
+        onStatus: syncMidiUI,
+        onNoteOn: (midi, vel, muteLocal) => {
+          if (!muteLocal) {
+            ensureAudio();
+            playPianoNote(midi, audioCtx.currentTime, 0.75, vel, midi >= 60 ? 'rh' : 'lh', null, true);
+          }
+          if (handAnimator && handAnimOn) updatePlaybackUI(isPlaying ? getBeatNow() : playheadBeat);
+        },
+        onNoteOff: () => {},
+        onPedal: (down) => setManualPedal(down),
+        onWaitCleared: (clearedBeat) => {
+          if (isPlaying && audioCtx) {
+            anchorBeat = clearedBeat + 0.032;
+            anchorAudioTime = audioCtx.currentTime;
+            nextSchedBeat = clearedBeat + 0.032;
+          }
+          syncMidiUI(midiBridge.getState());
+        },
+        onWrongNote: (midi) => {
+          const rec = keyElems.get(midi);
+          if (rec && rec.el) {
+            rec.el.classList.add('midi-wrong');
+            setTimeout(() => rec.el.classList.remove('midi-wrong'), 340);
+          }
+        },
+      });
+
+      btnMidiModal.addEventListener('click', () => {
+        syncMidiUI(midiBridge.getState());
+        midiModal.classList.remove('hidden');
+      });
+      document.getElementById('btnCloseMidi').addEventListener('click', () => midiModal.classList.add('hidden'));
+      document.getElementById('btnDoneMidi').addEventListener('click', () => midiModal.classList.add('hidden'));
+      midiModal.addEventListener('click', (e) => { if (e.target === midiModal) midiModal.classList.add('hidden'); });
+
+      document.getElementById('btnConnectBle').addEventListener('click', () => {
+        if (window.AndroidBleMidi) midiBridge.startAndroidBleScan();
+        else midiBridge.connectWebBluetooth(false);
+      });
+      document.getElementById('btnConnectBleAll').addEventListener('click', () => {
+        if (window.AndroidBleMidi) midiBridge.startAndroidBleScan();
+        else midiBridge.connectWebBluetooth(true);
+      });
+      document.getElementById('btnConnectUsbMidi').addEventListener('click', () => midiBridge.connectWebMidi());
+      btnMidiDisconnect.addEventListener('click', () => midiBridge.disconnect());
+
+      chkMidiWaitMode.addEventListener('change', () => midiBridge.setWaitMode(chkMidiWaitMode.checked));
+      chkMidiMuteLocal.addEventListener('change', () => midiBridge.setMuteLocal(chkMidiMuteLocal.checked));
+      chkMidiSendOut.addEventListener('change', () => midiBridge.setSendMidiOut(chkMidiSendOut.checked));
+      document.getElementById('btnExitWaitMode').addEventListener('click', () => midiBridge.setWaitMode(false));
+
+      document.getElementById('btnMidiSimTest').addEventListener('click', () => {
+        midiBridge.simulateConnect('模拟蓝牙电钢琴 (FP-30X)');
+        ensureAudio();
+        [62, 66, 69].forEach((m, idx) => {
+          setTimeout(() => midiBridge.simulateNoteOn(m, 96), idx * 140);
+          setTimeout(() => midiBridge.simulateNoteOff(m), idx * 140 + 420);
+        });
+      });
     }
 
     // Keyboard shortcuts (active only when in player view)

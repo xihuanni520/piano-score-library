@@ -36,7 +36,7 @@ fs.writeFileSync(
   "utf8"
 );
 
-// 3. Patch AndroidManifest.xml so orientation rotation keeps playback alive seamlessly
+// 3. Patch AndroidManifest.xml: BLE-MIDI permissions + smooth portrait/landscape rotation
 const manifestPath = path.join(androidDir, "app", "src", "main", "AndroidManifest.xml");
 if (fs.existsSync(manifestPath)) {
   let xml = fs.readFileSync(manifestPath, "utf8");
@@ -46,16 +46,27 @@ if (fs.existsSync(manifestPath)) {
       "android:launchMode=\"singleTask\"\n            android:screenOrientation=\"fullSensor\""
     );
   }
+  if (!xml.includes("BLUETOOTH_SCAN")) {
+    const blePerms = `
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+`;
+    xml = xml.replace("</manifest>", blePerms + "</manifest>");
+  }
   fs.writeFileSync(manifestPath, xml, "utf8");
-  console.log("[patch-android] Patched AndroidManifest.xml (smooth portrait/landscape rotation)");
+  console.log("[patch-android] Patched AndroidManifest.xml (BLE-MIDI permissions + smooth rotation)");
 }
 
 // 4. Patch android/app/build.gradle to set versionName/versionCode & release signing via env vars
 const gradlePath = path.join(androidDir, "app", "build.gradle");
 if (fs.existsSync(gradlePath)) {
   let g = fs.readFileSync(gradlePath, "utf8");
-  g = g.replace(/versionCode\s+\d+/, "versionCode 210");
-  g = g.replace(/versionName\s+"[^"]+"/, 'versionName "2.1.0"');
+  g = g.replace(/versionCode\s+\d+/, "versionCode 220");
+  g = g.replace(/versionName\s+"[^"]+"/, 'versionName "2.2.0"');
 
   if (!g.includes("signingConfigs")) {
     g = g.replace(/([ \t]*)buildTypes\s*\{/, (_, ind) => `${ind}signingConfigs {
@@ -73,5 +84,5 @@ ${ind}buildTypes {`);
     g = g.replace(/([ \t]*)release\s*\{(\s*\r?\n[ \t]*minifyEnabled)/, "$1release {\n$1    signingConfig signingConfigs.release$2");
   }
   fs.writeFileSync(gradlePath, g, "utf8");
-  console.log("[patch-android] Configured release signing & version 2.1.0 in build.gradle");
+  console.log("[patch-android] Configured release signing & version 2.2.0 in build.gradle");
 }

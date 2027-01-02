@@ -1,6 +1,6 @@
 [package]
 name = "piano-score-library"
-version = "2.1.0"
+version = "2.2.0"
 description = "Interactive 800-song offline piano score library with 3D translucent hands, 3D sustain pedal, and printable fingering scores"
 authors = ["xihuanni520"]
 edition = "2021"

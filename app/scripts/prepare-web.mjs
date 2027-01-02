@@ -13,6 +13,7 @@ fs.mkdirSync(distDir, { recursive: true });
 const filesToCopy = [
   "index.html",
   "hand_animation.js",
+  "midi_bluetooth.js",
   "manifest.webmanifest",
   "sw.js",
 ];
